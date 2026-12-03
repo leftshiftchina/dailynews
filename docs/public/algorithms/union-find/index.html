@@ -5,9 +5,12 @@
 <title>并查集：用「省份数量」看懂查找、合并与优化</title>
 <style>
 :root{--paper:#fbfaf5;--sheet:#fffefa;--ink:#203b32;--muted:#56685e;--green:#22694e;--line:#d3dbce;--wash:#eff4ea;--warm:#995126;--pale:#f9ecdc;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;font:17px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}h1{font-size:clamp(37px,5vw,56px);letter-spacing:.04em;margin-bottom:22px}h1 small{display:inline-block;margin-left:.2em;font:italic 400 .50em/1.1 Georgia,serif;letter-spacing:0;color:var(--muted)}.road-pairs{color:var(--green);font-family:var(--mono);font-size:.93em}.road-pairs span{white-space:nowrap}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar nav{display:flex;gap:22px}.bar nav a{font-size:.8rem;color:var(--muted);text-decoration:none}.bar a:hover{text-decoration:underline}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}h1{font-size:clamp(37px,5vw,56px);letter-spacing:.04em;margin-bottom:22px}h1 small{display:inline-block;max-width:100%;margin-left:.2em;font:italic 400 .50em/1.1 Georgia,serif;letter-spacing:0;color:var(--muted)}.road-pairs{color:var(--green);font-family:var(--mono);font-size:.93em}.road-pairs span{white-space:nowrap}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar a:hover{text-decoration:underline}
 main>section{padding-block:48px;border-bottom:1px solid var(--line);scroll-margin-top:16px}main>#intro{padding-top:45px}main>section>p,.opt-item>p{max-width:43em}section p+p{margin-top:12px}#intro .lead{font-size:1.08rem}.functions{margin-top:22px}.functions div{display:grid;grid-template-columns:minmax(112px,7.5em) 1fr;gap:10px;padding-block:5px}.functions dt{color:var(--green);font-weight:650}#basic .variables{margin:6px 0 14px}
-.costs{margin-top:14px}.costs div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:3px 0}.costs dt{font-weight:650;color:var(--green)}.costs dd{max-width:37em}.cost-scope{margin-top:16px;color:var(--muted);font-size:.88rem}.cost-scope+.costs{margin-top:6px}
+.performance{margin-top:22px;padding:16px 20px;background:var(--wash);border-inline-start:3px solid #97b49e;border-radius:0 6px 6px 0}
+.performance h3{color:var(--ink);font-size:1.02rem}
+.performance .cost-scope{margin-top:7px}
+.costs{margin-top:8px}.costs div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:3px 0}.costs dt{font-weight:650;color:var(--green)}.costs dd{max-width:37em}.cost-scope{margin-top:16px;color:var(--muted);font-size:.88rem}.cost-scope+.costs{margin-top:6px}
 .problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:.86rem}.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}
 pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:auto;background:var(--wash);font-size:.81rem;line-height:1.65}
 .walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
@@ -15,11 +18,11 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 .diagram{background:#f5f8ee;border-bottom:1px solid var(--line);padding:14px 20px 10px}.diagram figcaption{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:.76rem;color:var(--muted)}.diagram figcaption strong{font-size:.86rem;color:var(--ink)}.diagram svg{display:block;width:100%;height:290px}.diagram-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:.72rem;color:var(--muted);line-height:1.45}.dot,.rim,.stroke{display:inline-block;margin-right:5px;vertical-align:1px}.dot,.rim{width:8px;height:8px;border-radius:50%}.dot{background:#24795c}.rim{border:1.5px solid #b3542c}.stroke{vertical-align:4px;width:15px;height:2px;background:#b3542c}
 .sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state thead th{font-size:.82em;color:var(--muted)}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.rank-panel{margin-top:11px}.rank-panel summary{display:list-item;width:fit-content;color:var(--green);font-size:.83rem}.rank-panel table{margin-top:5px}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.refcode{margin-top:15px}
 .opt-questions{max-width:43em;padding-inline-start:1.4em}.opt-questions li+li{margin-top:8px}.opt-questions+p{margin-top:14px}.opt-item{margin:26px 0 0}.opt-item h3{margin-bottom:8px}.opt-item p+p{margin-top:8px}.opt-item .formula{color:var(--green);font-family:var(--mono);font-size:.87rem;background:var(--wash);padding:9px 14px;border-left:3px solid #a4b9a4;width:fit-content;margin:12px 0}.note{color:var(--muted);font-size:.88rem}
-.comparison{width:100%;border-collapse:collapse;text-align:left;margin:18px 0;font-size:.92rem;font-variant-numeric:tabular-nums}.comparison th,.comparison td{padding:10px 9px 10px 0;border-bottom:1px solid var(--line)}.comparison thead th{font-size:.8rem;color:var(--muted);font-weight:500}.comparison tbody th{font-weight:600}.comparison .total{color:var(--green);font:700 1.08rem var(--mono)}
+
 .exercise-list{list-style:none;margin-top:17px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:26px}.exercise-list li{min-width:0;display:flex;border-bottom:1px solid var(--line)}.exercise-list li:nth-child(4n+1){border-top:2px solid var(--green)}.exercise-list a{display:grid;grid-template-columns:4ch minmax(0,1fr) 13px;gap:10px;align-items:baseline;width:100%;padding:13px 0;color:var(--ink);text-decoration:none;line-height:1.5}.exercise-no{color:var(--green);font:550 .78rem/1.5 var(--mono)}.exercise-title{font-size:.87rem;font-weight:650}.exercise-arrow{display:block;width:12px;height:12px;align-self:start;margin-top:5px;color:var(--green)}.exercise-list a:hover .exercise-title,.exercise-list a:focus-visible .exercise-title{text-decoration:underline}
 @media(max-width:820px){.exercise-list{display:block;border-top:2px solid var(--green)}.exercise-list li:nth-child(4n+1){border-top:0}.exercise-list a{min-height:44px;padding:11px 1px;align-items:center}.exercise-arrow{align-self:center;margin-top:0}}
 .foot{padding:18px 0 32px;font-size:.8rem}
-@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}.bar nav{gap:12px}.bar nav a{font-size:.74rem}main>section{padding-block:34px}main>#intro{padding-top:29px}h1{font-size:35px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:254px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:4.5em}.state th,.state td{padding:6px 1px}.state table{font-size:.82rem}.state .arrow{padding:0 .02em}.comparison{font-size:.84rem}.comparison th,.comparison td{padding:8px 5px 8px 0}.comparison thead th{font-size:.74rem}.opt-item{margin-top:22px}.opt-item .formula{font-size:.8rem}}
+@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}main>section{padding-block:34px}main>#intro{padding-top:29px}h1{font-size:35px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:254px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:4.5em}.state th,.state td{padding:6px 1px}.state table{font-size:.82rem}.state .arrow{padding:0 .02em}.opt-item{margin-top:22px}.opt-item .formula{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 
 .partition-figure{width:min(100%,420px);margin:17px 0 20px}
@@ -51,13 +54,49 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 @media(prefers-reduced-motion:reduce){.call-trace[data-animate] *{animation:none!important}}
 @media(max-width:640px){.walk-top .walk-title{font-size:.95rem}.call-trace{padding:9px 12px;grid-template-columns:4.5em minmax(0,1fr)}.call-tree code{font-size:.84rem}.trace-label{font-size:.76rem}}
 
+
+/* The same navigation serves the desktop reading rail and the mobile disclosure. */
+.chapter-shell{width:min(calc(100% - 64px),1100px);display:grid;grid-template-columns:172px minmax(0,840px);justify-content:space-between;column-gap:40px;margin-inline:auto}
+.chapter-shell>main.wrap{width:100%;margin:0;min-width:0}
+.chapter-toc{position:sticky;top:24px;align-self:start;margin-top:47px;max-height:calc(100vh - 48px);overflow-y:auto}
+.chapter-caption{margin:0 0 9px 12px;color:var(--muted);font-size:.78rem;font-weight:650}
+.chapter-links{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--line)}
+.chapter-links a{border-inline-start:2px solid transparent;margin-inline-start:-1px;display:block;padding:6px 10px 6px 12px;color:var(--muted);font-size:.87rem;text-decoration:none;line-height:1.55}
+.chapter-links a[aria-current="location"]{border-inline-start-color:var(--green);background:var(--wash);color:var(--green);font-weight:650}
+.chapter-links a:hover{background:var(--wash);color:var(--green)}
+.chapter-links a:focus-visible{outline-offset:-3px}
+.chapter-toggle{display:none}
+@media(min-width:1001px){.mast .bar{width:min(calc(100% - 64px),1100px)}}
+@media(max-width:1000px){
+  .chapter-shell{display:block;width:min(calc(100% - 72px),840px)}
+  .chapter-toc{position:static;max-height:none;margin-top:14px}
+  .toc-ready .mast{position:sticky;top:0;z-index:5;background:var(--paper)}
+  .toc-ready .chapter-toggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:2px 11px;border:1px solid #bac9bb;border-radius:6px;background:var(--sheet);color:var(--green);font-size:.84rem;font-weight:600}
+  .chapter-toggle svg{width:16px;height:16px;flex:none}
+  .toc-ready .chapter-toc{display:none}
+  .toc-ready .chapter-toc.is-open{display:block;position:fixed;z-index:6;top:calc(var(--chapter-mast-height,60px) + 5px);left:max(13px,calc((100vw - min(100vw - 72px,840px)) / 2));margin:0;padding:12px 9px 9px;width:min(254px,calc(100vw - 26px));max-height:calc(100vh - var(--chapter-mast-height,60px) - 18px);max-height:calc(100dvh - var(--chapter-mast-height,60px) - 18px);overflow:auto;overscroll-behavior:contain;border:1px solid #becdbf;border-radius:8px;background:var(--sheet);box-shadow:0 5px 18px #203b321c}
+  .chapter-links a{min-height:43px;padding-block:10px}
+  .toc-ready main>section{scroll-margin-top:calc(var(--chapter-mast-height,60px) + 7px)}
+}
+@media(max-width:640px){
+  .chapter-shell{width:calc(100% - 38px)}
+  .toc-ready .chapter-toc.is-open{left:19px}
+  .toc-ready .chapter-toggle{min-height:36px}
+}
+@media print{
+  .chapter-toc,.chapter-toggle{display:none!important}
+  .chapter-shell{display:block;width:100%}
+  .toc-ready .mast{position:static}
+}
+
 </style></head>
 <body>
-<header class="mast"><div class="wrap bar"><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="文章目录"><a href="#basic">解题思路</a><a href="#optimizations">两种优化</a><a href="#practice">题单</a></nav></div></header>
+<header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a></div></header>
+<div class="chapter-shell">
+<nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">并查集</a></li><li><a href="#problem">省份数量</a></li><li><a href="#basic">解题思路</a></li><li><a href="#optimizations">思考</a></li><li><a href="#optimized">解题思路（优化版）</a></li><li><a href="#practice">练习题单</a></li></ul></nav>
 <main class="wrap">
-<section id="intro"><h1>并查集 <small lang="en">Union-Find</small></h1>
+<section id="intro"><h1>并查集<small>（<span lang="en">Union-Find</span> / <span lang="en">Disjoint Set Union</span>，简称 <span lang="en">DSU</span>）</small></h1>
 <p class="lead"><strong>并查集是一种维护不相交集合的数据结构。</strong>每个元素只属于一个集合，多个集合可以随着新关系的加入而合并。</p>
-<p>英文资料常用 <span lang="en">Union-Find</span> 或 <span lang="en">Disjoint Set Union</span>（<abbr lang="en" title="Disjoint Set Union">DSU</abbr>）指并查集。<span lang="en">Disjoint sets</span> 指彼此没有公共元素的集合。</p>
 <p>它常用于解决分组与连通性问题：判断两个元素是否同组、统计无向图的连通分量，以及判断向无向图加入一条边后是否会形成环。</p>
 <figure class="partition-figure">
   <svg viewBox="0 0 334 112" role="img" aria-labelledby="partition-title partition-description">
@@ -118,17 +157,20 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <p>基础版执行 <code>union(x, y)</code> 时，如果两个集合不同，就让 <code>y</code> 所在树的根指向 <code>x</code> 所在树的根。</p>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
-<div class="call-trace" data-role="calls" role="group" aria-label="本步函数调用" hidden></div>
+<div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
-<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table></div><p class="outcome" data-role="outcome" aria-live="polite"></p></div></div>
+<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+<section class="performance" aria-labelledby="basic-performance">
+<h3 id="basic-performance">性能分析</h3>
 <p class="cost-scope">设有 <var>n</var> 座城市、<var>m</var> 条道路。两版都按给定的道路列表分析，力扣原题扫描连接矩阵还需 O(n²) 时间。</p>
 <dl class="costs">
 <div><dt>时间复杂度</dt><dd><strong>O(n + mn)</strong>。初始化需要 O(n)。树退化成链时，每处理一条道路，两次查找合计最坏需要 O(n)。</dd></div>
 <div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。数组 <code>parent</code> 为每座城市保存一个父节点编号。</dd></div>
 </dl>
 </section>
-<section id="optimizations"><h2>两处可以优化</h2>
+</section>
+<section id="optimizations"><h2>思考？</h2>
 <ul class="opt-questions">
 <li>第 3 步的 <code>find(4)</code> 已经走过 <code>4 → 0 → 1</code>。第 4 步再查 4，还需要经过 0 吗？</li>
 <li>前四次合并让树长到了五层，从 4 到根要走四步。能在合并时换个方向，让树保持矮一些吗？</li>
@@ -146,19 +188,17 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <p class="note">路径压缩可能降低实际树高，秩仍是树高的上界。</p></div></section>
 <section id="optimized"><h2>解题思路（优化版）</h2><p>输入和道路顺序与基础版相同。每次先查找两个根，再按秩合并。本例按秩合并后，各城市到根最多只有一步，路径压缩无需再改写父指针。</p><div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
-<div class="call-trace" data-role="calls" role="group" aria-label="本步函数调用" hidden></div>
+<div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
-<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table><details class="rank-panel" data-role="rank-panel"><summary><code>rank</code> 数组</summary><table data-role="ranks" aria-label="本步的 rank 数组，只有根节点的秩参与合并比较"></table></details></div><p class="outcome" data-role="outcome" aria-live="polite"></p></div></div>
+<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table><details class="rank-panel" data-role="rank-panel"><summary><code>rank</code> 数组</summary><table data-role="ranks" aria-label="本步的 rank 数组，只有根节点的秩参与合并比较"></table></details></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+<section class="performance" aria-labelledby="optimized-performance">
+<h3 id="optimized-performance">性能分析</h3>
 <dl class="costs">
 <div><dt>时间复杂度</dt><dd><strong>O(n + m·α(n))</strong>。初始化需要 O(n)，之后每次 <code>find</code> 或 <code>union</code> 均摊 O(α(n))。α 是增长极慢的反阿克曼函数。</dd></div>
 <div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。<code>parent</code>、<code>rank</code> 和查找时暂存的路径合计占用线性空间。</dd></div>
 </dl>
 </section>
-<section id="compare"><h2>同样五条道路，查找少走了几步？</h2><p>每沿一条父指针向上走一次计 1 步，从根本身开始查找计 0 步。下表统计为道路两端找根时，沿父指针走过的总步数。</p>
-<table class="comparison"><thead><tr><th>实现</th><th>前四条合计</th><th>第五条</th><th>五条合计</th></tr></thead><tbody id="costs"></tbody></table>
-<p>最后处理 <code>(0, 1)</code> 时，基础版的 <code>find(0)</code> 走 <code>0 → 1 → 2 → 3</code>，<code>find(1)</code> 又走 <code>1 → 2 → 3</code>，共 5 步。按秩合并后，0 已经是根，1 直接指向 0，两次查找合计 1 步。</p>
-<p>五条道路全部处理完，两版都得到 <strong>2 个省</strong>。基础版累计走 11 步，两种优化一起用累计走 4 步。</p>
 </section>
 <section id="practice" aria-labelledby="exercise-heading">
   <h2 id="exercise-heading">并查集练习题单</h2>
@@ -178,7 +218,8 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
   </ul>
 </section>
 
-</main><footer class="wrap foot"><a href="#intro">回到顶部 ↑</a></footer>
+</main>
+</div><footer class="wrap foot"><a href="#intro">回到顶部 ↑</a></footer>
 <script>
 const ROAD = (() => {
   const cityCount = 6;
@@ -204,24 +245,15 @@ const ROAD = (() => {
     return [...groups.values()];
   }
 
-  const modes = ['basic', 'ranked', 'compressed', 'optimized'];
-
-  function options(mode) {
-    if (!modes.includes(mode)) throw new RangeError('Unknown mode');
-    return {
-      ranked: mode === 'ranked' || mode === 'optimized',
-      compressed: mode === 'compressed' || mode === 'optimized'
-    };
-  }
 
   function run(mode) {
-    const {ranked, compressed} = options(mode);
+    const optimized = mode === 'optimized';
     const parent = Array.from({length: cityCount}, (_, city) => city);
     const rank = parent.map(() => 0);
-    let count = parent.length, totalHops = 0;
+    let count = parent.length;
     const frames = [{
       parent: [...parent], before: [...parent], count, countBefore: count,
-      edge: -1, phase: 'init', route: [], active: [], hops: 0, totalHops,
+      edge: -1, phase: 'init', route: [], active: [],
       paths: [[], []], roots: [], writes: [], groups: groupsFrom(parent),
       rank: [...rank], rankBefore: [...rank], rankWrites: [], unionDecision: null
     }];
@@ -238,7 +270,7 @@ const ROAD = (() => {
       function find(city) {
         const path = pathFrom(parent, city);
         const root = path[path.length - 1];
-        if (compressed) {
+        if (optimized) {
           for (let i = path.length - 2; i >= 0; i--) write(path[i], root, 'compress');
         }
         return path;
@@ -248,8 +280,8 @@ const ROAD = (() => {
       const [ra, rb] = roots;
       const merged = ra !== rb;
       const rankA = rank[ra], rankB = rank[rb];
-      const tie = merged && ranked && rankA === rankB;
-      const winner = ranked && rankB > rankA ? rb : ra;
+      const tie = merged && optimized && rankA === rankB;
+      const winner = optimized && rankB > rankA ? rb : ra;
       const loser = merged ? (winner === ra ? rb : ra) : null;
       if (merged) {
         write(loser, winner, 'merge');
@@ -260,16 +292,14 @@ const ROAD = (() => {
         count--;
       }
       const unionDecision = {
-        ra, rb, rankA, rankB, winner, loser, ranked, tie,
+        ra, rb, rankA, rankB, winner, loser, ranked: optimized, tie,
         increment: tie, same: !merged
       };
-      const hops = paths[0].length + paths[1].length - 2;
-      totalHops += hops;
       const route = merged ? [loser, winner] : pathFrom(parent, b);
       frames.push({
         parent: [...parent], before, count, countBefore, edge,
         phase: merged ? 'merge' : 'same', route,
-        active: [...new Set([a, b, ...roots])], hops, totalHops,
+        active: [...new Set([a, b, ...roots])],
         paths, roots, writes, groups: groupsFrom(parent),
         rank: [...rank], rankBefore, rankWrites, unionDecision
       });
@@ -278,8 +308,8 @@ const ROAD = (() => {
   }
 
   function python(mode) {
-    const {ranked, compressed} = options(mode);
-    const find = compressed
+    const optimized = mode === 'optimized';
+    const find = optimized
       ? [
           '        path = []',
           '        while x != self.parent[x]:',
@@ -298,7 +328,7 @@ const ROAD = (() => {
       'class UnionFind:',
       '    def __init__(self, n):',
       '        self.parent = list(range(n))',
-      ...(ranked ? ['        self.rank = [0] * n'] : []),
+      ...(optimized ? ['        self.rank = [0] * n'] : []),
       '        self.count = n',
       '',
       '    def find(self, x):',
@@ -309,12 +339,12 @@ const ROAD = (() => {
       '        rb = self.find(b)',
       '        if ra == rb:',
       '            return False',
-      ...(ranked ? [
+      ...(optimized ? [
         '        if self.rank[ra] < self.rank[rb]:',
         '            ra, rb = rb, ra'
       ] : []),
       '        self.parent[rb] = ra',
-      ...(ranked ? [
+      ...(optimized ? [
         '        if self.rank[ra] == self.rank[rb]:',
         '            self.rank[ra] += 1'
       ] : []),
@@ -335,8 +365,8 @@ const ROAD = (() => {
     ].join('\n');
   }
 
-  const trace = Object.fromEntries(modes.map(mode => [mode, run(mode)]));
-  return {edges, modes, trace, python};
+  const trace = {basic: run('basic'), optimized: run('optimized')};
+  return {edges, trace, python};
 })();
 
 // SVG forests use a parent array; layout order is stable within each component.
@@ -583,7 +613,7 @@ function createForest(svg) {
     container.toggleAttribute('data-animate', Boolean(road && animate));
     if (!road) return;
 
-    const label = make('span', '本步调用', 'trace-label');
+    const label = make('span', '方法调用', 'trace-label');
     const tree = make('ol', undefined, 'call-tree');
     const entry = make('li');
     const name = make('code', 'union(' + road.join(', ') + ')', 'trace-entry');
@@ -638,7 +668,7 @@ function createForest(svg) {
 
         const count = make('output', frame.count);
         count.dataset.role = 'count';
-        const outcome = role('outcome');
+        const outcome = role('result');
         if (!road) {
           outcome.replaceChildren('每座城市各自成组，共 ', count, ' 个省份。');
         } else {
@@ -666,7 +696,7 @@ function createForest(svg) {
       }
       const priorCount = make('output', frame.countBefore);
       priorCount.dataset.role = 'count';
-      role('outcome').replaceChildren('查找前共有 ', priorCount, ' 个省份。');
+      role('result').replaceChildren('查找前共有 ', priorCount, ' 个省份。');
       pending = setTimeout(settle, 1130);
     }
 
@@ -677,15 +707,87 @@ function createForest(svg) {
   }
 
   bindDemo('basic');bindDemo('optimized');
-
-  const costs=document.getElementById('costs');
-  for(const [key,label] of [['basic','基础版'],['compressed','仅路径压缩'],['ranked','仅按秩合并'],['optimized','两种优化一起用']]) {
-    const frames=ROAD.trace[key],last=frames[frames.length-1],tr=costs.insertRow();
-    const th=make('th',label);th.scope='row';tr.appendChild(th);
-    for(const v of [last.totalHops-last.hops,last.hops,last.totalHops])tr.insertCell().textContent=v;
-    tr.lastElementChild.className='total';
-  }
 })();
 
+</script>
+<script>
+(() => {
+  const nav = document.getElementById('chapter-navigation');
+  const toggle = document.getElementById('chapter-toggle');
+  const mast = document.querySelector('.mast');
+  const narrow = window.matchMedia('(max-width:1000px)');
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let frame = 0;
+  const setCurrent = index => links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  function updateCurrent() {
+    frame = 0;
+    const cutoff = (narrow.matches ? mast.offsetHeight : 0) + 24;
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (section && section.getBoundingClientRect().top <= cutoff) index = i;
+    });
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 3)
+      index = links.length - 1;
+    setCurrent(index);
+  }
+  function requestUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateCurrent);
+  }
+  function setOpen(open, restoreFocus = false) {
+    open = Boolean(open && narrow.matches);
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) (nav.querySelector('[aria-current="location"]') || links[0]).focus({preventScroll:true});
+    else if (restoreFocus && narrow.matches) toggle.focus({preventScroll:true});
+  }
+  function resize() {
+    document.documentElement.style.setProperty('--chapter-mast-height', mast.offsetHeight + 'px');
+    requestUpdate();
+  }
+  document.documentElement.classList.add('toc-ready');
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true', true));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const section = sections[links.indexOf(link)];
+    setOpen(false);
+    if (section) {
+      const heading = section.querySelector('h1,h2') || section;
+      heading.tabIndex = -1;
+      // Let the native link first scroll to the target and update browser history.
+      requestAnimationFrame(() => heading.focus({preventScroll:true}));
+    }
+    requestUpdate();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false, nav.contains(document.activeElement));
+  });
+  document.addEventListener('focusin', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false);
+  });
+  const adapt = () => {
+    setOpen(false, narrow.matches && nav.contains(document.activeElement));
+    resize();
+  };
+  if (narrow.addEventListener) narrow.addEventListener('change', adapt);
+  else narrow.addListener(adapt);
+  window.addEventListener('scroll', requestUpdate, {passive:true});
+  window.addEventListener('resize', resize);
+  window.addEventListener('hashchange', requestUpdate);
+  resize();
+  updateCurrent();
+})();
 </script>
 </body></html>
