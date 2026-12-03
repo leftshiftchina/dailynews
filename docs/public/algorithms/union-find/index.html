@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f6f5ef">
+<title>并查集 · 图解 LeetCode 547</title>
+<style>
+:root {
+ --paper:#f7f6ef; --white:#fffefa; --ink:#19352f; --muted:#536760;
+ --green:#246b54; --orange:#a74722; --line:#d2d9cc; --greenwash:#e4eee4; --peach:#faeadb;
+ --mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;
+ --serif:"STSong","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
+ font:16px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
+ color:var(--ink); background:var(--paper); font-synthesis:none;
+}
+*{box-sizing:border-box}body{margin:0}button,summary,a,input,select{touch-action:manipulation}
+button,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e39450;outline-offset:3px}button:disabled{opacity:.43;cursor:default}
+a{color:var(--green)}button{border:0;background:none}button svg,a svg,.brand svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+code{font-family:var(--mono);font-size:.94em}.outer{max-width:1160px;padding:0 30px;margin:auto}
+header{border-bottom:1px solid var(--line)}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.94rem;letter-spacing:.04em}
+.brand svg{width:32px;height:30px;color:var(--green)}nav{display:flex;gap:25px}nav a{text-decoration:none;color:var(--muted);font-size:.84rem}nav a:hover{text-decoration:underline}
+.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;padding:28px 0 23px}
+h1,h2,h3,p{margin:0}h1{font-family:var(--serif);font-size:clamp(38px,5vw,60px);line-height:1.3;letter-spacing:.025em;font-weight:750}
+h1 small{font:italic 400 clamp(22px,3.5vw,42px)/1 Georgia,serif;letter-spacing:-.045em;color:var(--green);display:inline-block;margin-left:12px}
+.hero p{color:var(--muted);margin-top:6px;font-size:.91rem}.hero p code{font-weight:700;color:var(--ink)}.lc-link{color:var(--green);font:600 .82rem var(--mono);text-decoration:none;white-space:nowrap;padding-bottom:6px}.lc-link:hover{text-decoration:underline}
+.lab{background:var(--white);border:1px solid #c6cfc3;border-radius:16px;overflow:hidden;box-shadow:0 4px 0 #eaece2}
+.labhead{padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.labhead h2{font-size:1.1rem;line-height:1.35}.labhead .problem{font-size:.8rem;color:var(--muted);margin-top:3px}
+.modebar{display:flex;align-items:center;background:#eff1e9;border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
+.modebar button{padding:5px 12px;line-height:1.45;font-size:.81rem;border-radius:6px;color:var(--muted);white-space:nowrap}.modebar button[aria-pressed=true]{background:var(--ink);color:white}.modebar button:hover:not([aria-pressed=true]){background:#e2e8dc}
+.roadbar{display:flex;align-items:center;gap:12px;padding:9px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.roadbar .label{font-size:.77rem;color:var(--muted)}.roadlinks{display:flex;gap:5px;flex-wrap:wrap}.roadlinks button{font:600 .79rem var(--mono);border:1px solid transparent;border-radius:5px;padding:6px 8px;line-height:1.2;color:#59665c}
+.roadlinks button.active{background:var(--peach);border-color:#d5a381;color:#8f3b18}.roadlinks button.done:not(.active){background:var(--greenwash);color:var(--green)}.roadlinks button:hover{border-color:var(--line)}
+.matrixbox{margin-left:auto}.matrixbox summary,.codebox summary,.codefile summary{list-style:none}.matrixbox summary::-webkit-details-marker,.codebox summary::-webkit-details-marker,.codefile summary::-webkit-details-marker{display:none}
+.matrixbox summary{font-size:.78rem;color:var(--green);display:flex;align-items:center;gap:6px}.matrixbox summary:after,.codefile summary:after{content:'＋';font-weight:600}.matrixbox[open] summary:after,.codefile[open] summary:after{content:'−'}
+.matrixbox[open]{width:100%;margin:3px 0}.matrix-panel{display:flex;gap:22px;align-items:center;margin:9px 0 4px;max-width:630px}.matrix-panel table{border-collapse:collapse;font:13px/1.2 var(--mono);text-align:center}.matrix-panel th,.matrix-panel td{min-width:27px;padding:3px}.matrix-panel th{color:var(--muted)}.matrix-panel td{color:#687870}.matrix-panel .edge{background:var(--greenwash);color:var(--green);font-weight:bold}.matrix-panel .selected{background:var(--peach);color:var(--orange);outline:1px solid #cb8659;outline-offset:-1px}.matrix-panel p{font-size:.82rem;color:var(--muted)}
+.workbench{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
+.stage,.codebox{min-width:0}.stage{border-right:1px solid var(--line)}.canvas{position:relative;background-color:#fbfcf6;background-image:radial-gradient(#ccd7c4 .85px,transparent .95px);background-size:15px 15px}
+.canvashead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 19px 0}.canvashead h3{font-size:.85rem;font-weight:650}.readout{font:600 .76rem var(--mono);color:var(--muted);display:flex;gap:12px}.readout strong{color:var(--green);font-size:.96rem}
+#forest{width:100%;height:clamp(170px,16vw,215px);display:block}.key{display:flex;justify-content:center;align-items:center;gap:15px;padding:0 10px 9px;font-size:.68rem;color:var(--muted)}.key span{display:inline-flex;align-items:center;gap:4px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.g{background:var(--green)}.dot.o{background:var(--orange)}
+.array-wrap{padding:10px 17px 8px;border-top:1px solid var(--line)}
+.caption{margin:2px 16px 12px;border-left:3px solid #c47547;background:#f8f0e4;padding:9px 12px;border-radius:0 6px 6px 0}
+.caption b{font-size:.89rem;line-height:1.4}.caption p{font-size:.8rem;color:#574c3f;margin-top:2px}.mobileline{display:none}.vars{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.vars:empty{display:none}.vars span{font:500 .76rem/1.3 var(--mono);color:#49574d;border:1px solid #d7cdb9;border-radius:4px;padding:2px 5px}
+.transport{padding:10px 16px;background:#f4f6ee;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
+.transport button{border:1px solid #bfcbbb;border-radius:7px;background:var(--white);font-size:.78rem;min-height:34px;padding:4px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
+.transport .next{background:var(--green);color:white;border-color:var(--green)}.transport .play{color:var(--green);border-color:transparent;background:transparent}.transport .reset{padding:4px 6px}.transport .left,.transport .right{display:flex;align-items:center;gap:5px}.transport .speed{font:.73rem var(--mono);color:var(--muted);background:transparent;border:0;max-width:58px}.transport svg{width:15px;height:15px}
+.position{padding:0 16px 10px;background:#f4f6ee;display:flex;gap:11px;align-items:center;font:11px var(--mono);color:var(--muted)}.position input{flex:1;min-width:20px;accent-color:var(--green);height:13px;cursor:pointer}
+.codebox{background:#f9faf4}.codebox summary{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.86rem;font-weight:650}
+.codebox .language{font:12px var(--mono);color:var(--green)}.lines{padding:7px 0 12px;max-height:425px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9d1c4 transparent}
+.ln{display:flex;align-items:baseline;font:clamp(10px,1.08vw,13px)/1.72 var(--mono);padding:1px 9px 1px 0;border-left:3px solid transparent;min-height:19px;color:#2f4a41;white-space:pre}
+.ln .n{min-width:30px;text-align:right;margin-right:11px;font-size:.85em;color:#8b978b;user-select:none}.ln .t{white-space:pre}.ln.hi{background:#f6e5d1;border-left-color:var(--orange);color:#583722}.kw{color:#864b6b}.fn{color:#23634f;font-weight:600}.num{color:#865527}
+.codefile{margin-top:18px;border-bottom:1px solid var(--line);padding:0 1px 13px}.codefile summary{display:flex;align-items:center;justify-content:space-between;width:max-content;max-width:100%;gap:18px;color:var(--green);font-size:.88rem;font-weight:650}.codefile p{font-size:.8rem;color:var(--muted);margin:12px 0 5px}.codefile pre{overflow-x:auto;background:#eff2e9;color:var(--ink);font:13px/1.6 var(--mono);padding:14px;border-radius:9px;max-height:440px}
+#demo,#compare,#practice{scroll-margin-top:12px}.mobile-only{display:none}footer{border-top:1px solid var(--line);padding:18px 0 25px;margin-top:24px;font-size:.76rem;color:var(--muted)}
+@media(max-width:820px){.outer{padding:0 18px}.workbench{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}.ln .n{min-width:20px;margin-right:5px}.labhead{padding:14px}.roadbar{padding:8px 14px}.transport{padding:8px}.transport button{padding:4px 7px}.hero{padding:22px 0 16px}}
+@media(max-width:680px){.outer{padding:0 12px}.topbar{height:45px}.brand{font-size:.83rem;gap:6px}.brand svg{height:22px;width:25px}nav{gap:13px}nav a{font-size:.73rem}.hero{padding:16px 2px 13px;display:block}.hero h1{font-size:35px}.hero h1 small{font-size:26px;margin-left:6px}.hero p{font-size:.77rem;line-height:1.6}.hero .lc-link{display:none}.lab{border-radius:11px}.labhead{gap:9px;padding:10px 11px}.labhead h2{font-size:1rem}.labhead .problem{font-size:.73rem}.modebar{padding:2px;gap:0}.modebar button{font-size:.73rem;padding:5px 8px}.roadbar{padding:6px 10px;gap:4px 7px}.roadbar .label{display:none}.roadlinks{gap:1px}.roadlinks button{padding:5px 6px;font-size:.72rem}.matrixbox summary{font-size:.7rem;gap:2px}.matrix-panel{gap:8px}.matrix-panel th,.matrix-panel td{min-width:20px}.matrix-panel p{font-size:.72rem}.workbench{display:block}.stage{border-right:0}.canvashead{padding:8px 10px 0}.canvashead h3{font-size:.8rem}#forest{height:155px}.key{font-size:.62rem;gap:9px;padding-bottom:4px}.array-wrap{padding:6px 9px}.caption{margin:1px 9px 8px;padding:6px 9px}.caption b{font-size:.82rem}.caption p{font-size:.75rem}.mobileline{display:block;font:10.5px/1.5 var(--mono);margin-top:3px;color:#69462d;overflow-wrap:anywhere}.vars{gap:3px;margin-top:3px}.vars span{font-size:.66rem}.transport .left,.transport .right{gap:3px}.transport{padding:7px 8px;flex-wrap:nowrap}.transport button{font-size:.73rem;min-height:33px}.transport .reset{padding:4px}.position{padding:0 10px 6px}.codebox{border-top:1px solid var(--line)}.codebox summary{padding:9px 12px;font-size:.8rem}.codebox:not([open]) summary{border:0}.ln{font-size:12px;line-height:1.6}.codefile{margin-top:13px}.mobile-only{display:inline}.matrixbox[open]{margin:2px 0}.matrixbox summary:after{font-size:.75rem}.codebox .language:after{content:' ＋'}.codebox[open] .language:after{content:' −'}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style>
+<style>
+#forest{height:clamp(220px,17vw,248px)}#compare{margin-top:36px}.concepts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 16px}.concepts p{font-size:.84rem;color:var(--muted);padding-left:12px;border-left:2px solid #a4bba7}.concepts b{display:block;color:var(--ink);margin-bottom:2px}
+@media(max-width:680px){#forest{height:183px}#compare{margin-top:26px}.concepts{grid-template-columns:1fr;gap:8px}}
+</style></head>
+<body>
+<header><div class="outer topbar"><a class="brand" href="#top" aria-label="算法手记，返回顶部"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="m7 20 9-13 9 13M16 7v14"/><circle cx="16" cy="6" r="3" fill="currentColor"/><circle cx="6" cy="21" r="3" fill="var(--paper)"/><circle cx="16" cy="22" r="3" fill="var(--paper)"/><circle cx="26" cy="21" r="3" fill="var(--paper)"/></svg>算法手记</a><nav aria-label="章节"><a href="#demo">推演</a><a href="#compare">对照</a><a href="#practice">练习</a></nav></div></header>
+<main class="outer" id="top">
+<section class="hero" aria-label="并查集简介"><div><h1>并查集 <small lang="en">Union-Find</small></h1><p>维护一组互不相交的集合。用 <code>find</code> 查代表，用 <code>union</code> 合并两个集合。</p></div><a class="lc-link" href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 ↗</a></section>
+<section class="lab" id="demo" aria-label="并查集交互推演"><div class="labhead"><div><h2>省份数量</h2><p class="problem">直接或间接相连的城市属于同一省份。处理完 5 条道路，还剩几个省份？</p></div><div class="modebar" role="group" aria-label="选择实现"><button data-mode="basic" aria-pressed="true">基础版</button><button data-mode="size" aria-pressed="false">按大小合并</button><button data-mode="full" aria-label="按大小合并和路径压缩" aria-pressed="false">合并＋压缩</button></div></div>
+<div class="roadbar"><span class="label">跳至道路</span><div class="roadlinks" id="roads" role="group" aria-label="跳至指定道路"></div><details class="matrixbox"><summary>输入矩阵</summary><div class="matrix-panel"><table id="matrix" aria-label="六座城市的连接矩阵"></table><p>从上到下读取上三角。绿色的 <code>1</code> 代表五条道路，主对角线的 <code>1</code> 表示城市自身。<br><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">查看原题 ↗</a></p></div></details></div>
+<div class="workbench"><div class="stage"><div class="canvas"><div class="canvashead"><h3>父指针森林</h3><div class="readout"><span>省份 <strong id="count">6</strong></span><span>累计跳数 <strong id="hops">0</strong></span></div></div><svg id="forest" aria-label="当前父指针森林" role="img"></svg><div class="key"><span><i class="dot g"></i>根节点</span><span><i class="dot o"></i>本步涉及</span><span>箭头由子指向父</span></div></div>
+<div class="array-wrap" id="arrays"></div><div class="caption" aria-live="polite" aria-atomic="true"><b id="frame-title"></b><p id="frame-note"></p><div id="mobile-line" class="mobileline"></div><div class="vars" id="vars"></div></div>
+<div class="transport"><div class="left"><button class="reset" id="reset" aria-label="回到初始状态" title="回到初始状态">↺</button><button id="prev" aria-label="上一步">← 上一步</button><button id="next" class="next">下一步 →</button></div><div class="right"><button class="play" id="play" aria-pressed="false">▷ 播放</button><select aria-label="播放速度" id="speed"><option value="2000">0.75×</option><option value="1500" selected>1×</option><option value="1000">1.5×</option><option value="600">2.5×</option></select></div></div>
+<label class="position"><span id="frame-num"></span><input id="seek" aria-label="推演进度" type="range" min="0" value="0" step="1"></label></div>
+<details id="codebox" class="codebox" open><summary>执行中的代码 <span class="language">Python</span></summary><div id="lines" class="lines" aria-label="代码行"></div></details></div>
+</section>
+<details class="codefile"><summary>查看可运行的 Python 题解</summary><p id="template-name"></p><pre><code id="template"></code></pre></details>
+<style>
+.uf-ref { color:var(--ink,#19352f); scroll-margin-top:24px; min-width:0; }
+.uf-ref + .uf-ref { margin-top:48px; }
+.uf-ref h2 { margin:0 0 8px; font-size:clamp(23px,3vw,32px); letter-spacing:-.035em; font-weight:730; line-height:1.25; }
+.uf-ref .uf-ref-intro { margin:0 0 18px; color:var(--muted,#5f7067); font-size:14px; line-height:1.65; }
+.uf-ref .cost-table { width:100%; border-collapse:collapse; table-layout:fixed; }
+.uf-ref .cost-table thead th { font-size:12px; font-weight:500; color:var(--muted,#5f7067); padding:0 0 9px; text-align:left; }
+.uf-ref .cost-table th:first-child { width:31%; }
+.uf-ref .cost-table th:last-child { width:20%; text-align:right; }
+.uf-ref .cost-table tbody tr { border-top:1px solid var(--line,#d5dbcf); }
+.uf-ref .cost-table tbody th, .uf-ref .cost-table td { text-align:left; padding:12px 0; vertical-align:middle; }
+.uf-ref .cost-table tbody th { font-size:14px; line-height:1.4; font-weight:630; }
+.uf-ref .cost-table .time-cost { display:block; color:var(--muted,#5f7067); font-family:var(--mono,monospace); font-size:11px; font-weight:400; padding-top:3px; }
+.uf-ref .cost-table .last-road { text-align:right; font:600 17px/1 var(--mono,monospace); font-variant-numeric:tabular-nums; }
+.uf-ref .hop-meter { display:grid; grid-template-columns:1fr 20px; align-items:center; gap:9px; min-width:0; }
+.uf-ref .hop-meter strong { text-align:right; font:650 17px/1 var(--mono,monospace); }
+.uf-ref .hop-track { height:10px; background:#e6e8de; border-radius:3px; overflow:hidden; }
+.uf-ref .hop-track i { height:100%; display:block; width:var(--length); background:var(--fill); border-radius:3px; }
+.uf-ref .ref-foot { color:var(--muted,#5f7067); font-size:13px; line-height:1.7; margin:9px 0 16px; }
+.uf-ref .jump-actions { display:flex; flex-wrap:wrap; gap:9px; }
+.uf-ref .jump-actions button { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--line,#d5dbcf); border-radius:6px; color:var(--green,#24795c); background:transparent; font:inherit; font-size:13px; font-weight:600; min-height:36px; cursor:pointer; }
+.uf-ref .jump-actions button:hover, .uf-ref .jump-actions button:focus-visible { border-color:var(--green,#24795c); background:#edf2e8; }
+.uf-ref .jump-actions svg { width:13px; height:13px; }
+.uf-ref .task-list { list-style:none; padding:0; margin:16px 0 0; border-top:1px solid var(--line,#d5dbcf); }
+.uf-ref .task-list li { margin:0; border-bottom:1px solid var(--line,#d5dbcf); }
+.uf-ref .task-list a { display:grid; grid-template-columns:48px minmax(0,1.1fr) minmax(0,2fr) 15px; gap:10px; align-items:center; text-decoration:none; color:inherit; padding:15px 3px; background:transparent; }
+.uf-ref .task-list a:focus-visible { outline:2px solid var(--green,#24795c); outline-offset:-2px; }
+.uf-ref .task-list a:hover .task-title { text-decoration:underline; text-underline-offset:3px; }
+.uf-ref .task-number { display:block; color:var(--green,#24795c); font:550 13px/1.45 var(--mono,monospace); }
+.uf-ref .task-title { color:var(--ink,#19352f); font-weight:650; font-size:15px; }
+.uf-ref .task-skill { color:var(--muted,#5f7067); font-size:13px; line-height:1.6; }
+.uf-ref .task-list svg { width:14px; height:14px; color:var(--green,#24795c); }
+@media(max-width:580px){
+    .uf-ref + .uf-ref { margin-top:34px; }
+    .uf-ref .cost-table th:first-child { width:38%; }
+    .uf-ref .cost-table th:last-child { width:24%; }
+    .uf-ref .hop-meter { gap:3px; grid-template-columns:1fr 15px; }
+    .uf-ref .cost-table tbody th { font-size:13px; }
+    .uf-ref .task-list a { grid-template-columns:39px 1fr 14px; gap:2px 7px; padding:11px 2px; }
+    .uf-ref .task-number { grid-row:1/3; align-self:start; padding-top:3px; }
+    .uf-ref .task-skill { grid-column:2; grid-row:2; }
+    .uf-ref .task-list svg { grid-column:3; grid-row:1/3; }
+}
+</style>
+<section class="uf-ref" id="compare" aria-labelledby="uf-compare-title">
+    <h2 id="uf-compare-title">优化省了几步？</h2>
+    <p class="uf-ref-intro">沿父指针向上走一次，记作 1 步。下表统计同一组输入中的查找步数。</p>
+    <table class="cost-table" aria-label="三种实现的查找步数与单次操作复杂度">
+        <thead><tr><th scope="col">实现 / 复杂度</th><th scope="col">五条道路合计</th><th scope="col">最后一条 (3, 4)</th></tr></thead>
+        <tbody>
+            <tr><th scope="row">基础版<span class="time-cost">最坏 O(n)</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:100%;--fill:#7a827d"></i></span><strong>8</strong></span></td><td class="last-road">5</td></tr>
+            <tr><th scope="row">只按大小合并<span class="time-cost">最坏 O(log n)</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:75%;--fill:#7e9c88"></i></span><strong>6</strong></span></td><td class="last-road">3</td></tr>
+            <tr><th scope="row">按大小 + 路径压缩<span class="time-cost">均摊 O(α(n))</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:62.5%;--fill:var(--green,#24795c)"></i></span><strong>5</strong></span></td><td class="last-road">2</td></tr>
+        </tbody>
+    </table>
+    <p class="ref-foot">三种实现都检查 15 个矩阵位置。第四条道路让树形发生变化，第五条道路才省下查找步数。</p>
+    <div class="concepts"><p><b>按大小合并</b>把单节点 2 接到四个城市的大树下，避免整棵大树加深一层。</p><p><b>路径压缩</b>查完 4 → 0 → 1，把 4 直接连到 1，下次查找少走一步。</p></div><div class="jump-actions">
+        <button type="button" data-jump="size">看按大小合并<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></button>
+        <button type="button" data-jump="compress">看路径压缩<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></button>
+    </div>
+</section>
+<section class="uf-ref" id="practice" aria-labelledby="uf-practice-title">
+    <h2 id="uf-practice-title">接着练这三题</h2>
+    <ul class="task-list">
+        <li><a href="https://leetcode.cn/problems/redundant-connection/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">684</span><span class="task-title">冗余连接</span><span class="task-skill">用一次失败的合并，找出成环的边。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
+        <li><a href="https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">1319</span><span class="task-title">连通网络的操作次数</span><span class="task-skill">结合剩余组数和线缆数量，求最少移动次数。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
+        <li><a href="https://leetcode.cn/problems/accounts-merge/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">721</span><span class="task-title">账户合并</span><span class="task-skill">通过共享邮箱合并账户，再按根节点整理邮箱。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
+    </ul>
+</section>
+
+</main>
+<footer><div class="outer"><a href="#top">回到顶部 ↑</a></div></footer>
+<script>
+const DSU = (() => {
+  const matrix = [
+    [1, 0, 0, 0, 1, 0],
+    [0, 1, 0, 1, 1, 0],
+    [0, 0, 1, 0, 1, 0],
+    [0, 1, 0, 1, 1, 0],
+    [1, 1, 1, 1, 1, 0],
+    [0, 0, 0, 0, 0, 1]
+  ];
+  const edges = [];
+  matrix.forEach((row, a) => row.forEach((value, b) => {
+    if (a < b && value) edges.push([a, b]);
+  }));
+  const modes = ['basic', 'size', 'full'];
+
+  function source(mode) {
+    const lines = [], at = {};
+    function line(key, code) {
+      at[key] = lines.length;
+      lines.push(code);
+    }
+    line('find', 'def find(self, x):');
+    if (mode === 'full') {
+      line('test', '    if x == self.parent[x]:');
+      line('root', '        return x');
+      line('hop', '    root = self.find(self.parent[x])');
+      line('compress', '    self.parent[x] = root');
+      line('return', '    return root');
+    } else {
+      line('test', '    while x != self.parent[x]:');
+      line('hop', '        x = self.parent[x]');
+      line('root', '    return x');
+    }
+    lines.push('');
+    line('start', 'def union(self, a, b):');
+    line('a', '    ra = self.find(a)');
+    line('b', '    rb = self.find(b)');
+    line('equal', '    if ra == rb:');
+    line('same', '        return False');
+    if (mode !== 'basic') {
+      line('compare', '    if self.size[ra] < self.size[rb]:');
+      line('swap', '        ra, rb = rb, ra');
+    }
+    line('merge', '    self.parent[rb] = ra');
+    if (mode !== 'basic') line('grow', '    self.size[ra] += self.size[rb]');
+    line('count', '    self.count -= 1');
+    line('done', '    return True');
+    return {lines, at};
+  }
+
+  function simulate(mode, at) {
+    const parent = matrix.map((_, i) => i);
+    const size = parent.map(() => 1);
+    const frames = [];
+    let count = parent.length, hops = 0, edge = -1, vars = {};
+    function emit(phase, title, note, active, route, codeLine, extra = {}, codeEnd = codeLine) {
+      frames.push({
+        edge, phase, title, note, active: [...active], route: [...route],
+        parent: [...parent], size: [...size], count, hops, codeLine, codeEnd,
+        vars: {...vars, ...extra}
+      });
+    }
+    emit('init', '每座城市各自成组', '起点有 6 个省份，每座城市都是自己的根。', [], [], -1);
+
+    function find(city, key) {
+      emit('find', '查找城市 ' + city + ' 的根',
+        '从城市 ' + city + ' 出发，沿父指针向上查找。',
+        [city], [city], key === 'ra' ? at.a : at.b, {x: city});
+      let x = city;
+      const path = [city];
+      while (parent[x] !== x) {
+        const from = x;
+        x = parent[from];
+        path.push(x);
+        hops++;
+        emit('hop', '沿父指针走一步',
+          'parent[' + from + '] = ' + x + '，查找从 ' + from + ' 移到 ' + x + '。',
+          [from, x], path, at.hop, {x});
+      }
+      const root = x;
+      if (mode === 'full') {
+        for (let i = path.length - 2; i >= 0; i--) {
+          const node = path[i], old = parent[node];
+          if (old === root) continue;
+          parent[node] = root;
+          emit('compress', '压缩城市 ' + node + ' 的路径',
+            '回溯时把 parent[' + node + '] 从 ' + old + ' 改为 ' + root + '，省份数仍为 ' + count + '。',
+            [node, root], [node, root], at.compress, {x: node, root});
+        }
+      }
+      vars[key] = root;
+      const compact = mode === 'full' && path.length > 1;
+      const note = city === root
+        ? 'parent[' + root + '] 等于自身，直接返回 ' + root + '。'
+        : '这次查找走过 ' + path.join(' → ') + '，返回根 ' + root + '。';
+      emit('root', 'find(' + city + ') 返回 ' + root, note, [root],
+        compact ? [city, root] : path, compact ? at.return : at.root,
+        compact ? {x: city, root} : {x: root});
+      return root;
+    }
+
+    edges.forEach(([a, b], index) => {
+      edge = index;
+      vars = {a, b};
+      emit('start', '处理道路 ' + a + '–' + b,
+        '依次查找道路两个端点 ' + a + '、' + b + ' 所在的组。',
+        [a, b], [], at.start);
+      let ra = find(a, 'ra'), rb = find(b, 'rb');
+      if (ra === rb) {
+        emit('same', '同一个根，跳过合并',
+          '两个端点的根都是 ' + ra + '，省份数保持为 ' + count + '。',
+          [ra], [], at.same);
+        return;
+      }
+      if (mode !== 'basic') {
+        const swap = size[ra] < size[rb];
+        const details = {['size[' + ra + ']']: size[ra], ['size[' + rb + ']']: size[rb]};
+        let note;
+        if (size[ra] === size[rb]) {
+          note = '两组各有 ' + size[ra] + ' 个成员，平局时把根 ' + rb + ' 挂到根 ' + ra + '。';
+        } else {
+          const [small, large] = swap ? [ra, rb] : [rb, ra];
+          note = '根 ' + small + ' 有 ' + size[small] + ' 个成员，根 ' + large + ' 有 ' + size[large] + ' 个，小树挂到大树下。';
+        }
+        emit('compare', '比较两棵树的大小', note, [ra, rb], [], at.compare, details,
+          swap ? at.swap : at.compare);
+        if (swap) [ra, rb] = [rb, ra];
+      }
+      const before = count;
+      parent[rb] = ra;
+      size[ra] += size[rb]; // Also keep display-only group sizes for the basic trace.
+      count--;
+      vars.ra = ra;
+      vars.rb = rb;
+      emit('merge', '把根 ' + rb + ' 挂到根 ' + ra,
+        'parent[' + rb + '] = ' + ra + '，两个组并为一组，省份数 ' + before + ' → ' + count + '。',
+        [rb, ra], [rb, ra], at.merge, {}, at.count);
+    });
+    return frames;
+  }
+  const traces = {}, snippets = {};
+  modes.forEach(mode => {
+    const {lines, at} = source(mode);
+    snippets[mode] = lines;
+    traces[mode] = simulate(mode, at);
+  });
+  return {edges, matrix, modes, traces, snippets};
+})();
+
+// SVG forests use a parent array; layout order is stable within each component.
+function createForest(svg) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const palette = {
+    root: '#24795c', ink: '#19352f', paper: '#fffdf7', stroke: '#789386',
+    accent: '#b3542c', accentSoft: '#fae7d9', line: '#86a397', old: '#afafa3',
+  };
+  const make = (tag, parent, attrs = {}) => {
+    const element = document.createElementNS(ns, tag);
+    for (const [key, value] of Object.entries(attrs)) element.setAttribute(key, value);
+    parent.appendChild(element);
+    return element;
+  };
+  svg.replaceChildren();
+  svg.setAttribute('role', 'img');
+  svg.style.display = 'block';
+  const links = make('g', svg, { 'aria-hidden': 'true', 'stroke-linecap': 'round' });
+  const circles = make('g', svg, { 'aria-hidden': 'true' });
+  let nodes = [], positions = [], animationId = 0, current = null, lastBox = '';
+  const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function layout(parents, width, height, radius) {
+    const children = parents.map(() => []);
+    const roots = [];
+    parents.forEach((p, i) => (p === i ? roots : children[p]).push(i));
+    // A group's horizontal order follows its smallest member, even when its root changes.
+    const firstMember = i => Math.min(i, ...children[i].map(firstMember));
+    roots.sort((a, b) => firstMember(a) - firstMember(b));
+    children.forEach(list => list.sort((a, b) => firstMember(a) - firstMember(b)));
+    const pts = [], gap = 0.42;
+    let column = 0, maxDepth = 0;
+    function visit(i, depth) {
+      maxDepth = Math.max(depth, maxDepth);
+      if (children[i].length === 0) {
+        pts[i] = { x: column++, y: depth };
+      } else {
+        const xs = children[i].map(child => visit(child, depth + 1));
+        pts[i] = { x: (xs[0] + xs[xs.length - 1]) / 2, y: depth };
+      }
+      return pts[i].x;
+    }
+    roots.forEach(root => { visit(root, 0); column += gap; });
+    const xs = pts.map(p => p.x), min = Math.min(...xs), max = Math.max(...xs);
+    const mx = Math.max(radius + 9, Math.min(64, width * 0.09));
+    const my = radius + 12;
+    const level = Math.min(64, (height - 2 * my) / Math.max(1, maxDepth));
+    const top = (height - maxDepth * level) / 2;
+    return pts.map(p => ({
+      x: min === max ? width / 2 : mx + (p.x - min) / (max - min) * (width - 2 * mx),
+      y: top + p.y * level,
+    }));
+  }
+
+  function ensureNodes(count) {
+    if (nodes.length === count) return;
+    circles.replaceChildren();
+    nodes = Array.from({ length: count }, (_, i) => {
+      const group = make('g', circles, { 'data-city': i });
+      const halo = make('circle', group, { fill: 'none', 'stroke-width': '1.7' });
+      const dot = make('circle', group, { 'stroke-width': '1.6' });
+      const label = make('text', group, {
+        'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-weight': '650',
+        'font-family': '"SFMono-Regular", Consolas, "Liberation Mono", monospace',
+      });
+      label.textContent = i;
+      return { group, halo, dot, label };
+    });
+  }
+
+  function render(frame, previousFrame = null, animate = true) {
+    current = [frame, previousFrame];
+    cancelAnimationFrame(animationId);
+    const box = svg.getBoundingClientRect();
+    const width = Math.max(100, box.width || 600), height = Math.max(128, box.height || 242);
+    lastBox = Math.round(width) + ',' + Math.round(height);
+    svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
+    const radius = Math.min(width < 420 ? 15.5 : 20, (height - 53) / 8);
+    const parents = frame.parent, path = frame.route || [];
+    ensureNodes(parents.length);
+    const target = layout(parents, width, height, radius);
+    const start = positions.length === parents.length
+      ? positions.map(p => ({ ...p })) : target;
+    const writeStep = frame.phase === 'merge' || frame.phase === 'compress';
+    const prior = previousFrame && previousFrame.parent.length === parents.length
+      ? previousFrame.parent : parents;
+    const changed = new Set(parents.map((p, i) => writeStep && p !== prior[i] ? i : -1));
+    const active = new Set(frame.active || []);
+    const routeEdges = new Set(path.slice(1).map((to, index) => path[index] + ',' + to));
+    const roots = parents.map((p, i) => p === i ? i : null).filter(i => i !== null);
+    const assignments = parents.flatMap((p, i) => p === i ? [] : [i + ' 指向 ' + p]);
+    svg.setAttribute('aria-label', '父指针森林。根节点 ' + roots.join('、') + '。' + assignments.join('，'));
+
+    nodes.forEach(({ group, halo, dot, label }, i) => {
+      const root = parents[i] === i, focus = active.has(i) || changed.has(i);
+      group.dataset.root = String(root);
+      group.dataset.active = String(focus);
+      halo.setAttribute('r', radius + 4.4);
+      halo.setAttribute('stroke', focus ? palette.accent : 'none');
+      dot.setAttribute('r', radius);
+      dot.setAttribute('stroke', focus ? palette.accent : root ? palette.root : palette.stroke);
+      dot.setAttribute('fill', root ? palette.root : focus ? palette.accentSoft : palette.paper);
+      label.setAttribute('fill', root ? '#ffffff' : palette.ink);
+      label.setAttribute('font-size', width < 420 ? 15 : 18);
+    });
+
+    links.replaceChildren();
+    const edgeElems = [];
+    function edge(i, p, color, weight, kind) {
+      const group = make('g', links, { 'data-edge': i + '-' + p });
+      const shaft = make('line', group, { stroke: color, 'stroke-width': weight });
+      const head = make('path', group, { fill: color });
+      edgeElems.push({ i, p, group, shaft, head, weight, kind });
+    }
+    const smooth = animate && !prefersReducedMotion.matches && positions.length === parents.length;
+    parents.forEach((p, i) => {
+      if (smooth && prior[i] !== p && prior[i] !== i) edge(i, prior[i], palette.old, 1.3, 'old');
+      if (p !== i) {
+        const focus = changed.has(i) || routeEdges.has(i + ',' + p);
+        edge(i, p, focus ? palette.accent : palette.line, focus ? 2.6 : 1.8,
+          smooth && prior[i] !== p ? 'new' : 'same');
+      }
+    });
+
+    function paint(t) {
+      const e = 1 - Math.pow(1 - t, 3);
+      positions = target.map((p, i) => ({
+        x: start[i].x + (p.x - start[i].x) * e,
+        y: start[i].y + (p.y - start[i].y) * e,
+      }));
+      nodes.forEach(({ group }, i) => group.setAttribute('transform',
+        'translate(' + positions[i].x + ',' + positions[i].y + ')'));
+      for (const { i, p, group, shaft, head, weight, kind } of edgeElems) {
+        const a = positions[i], b = positions[p], dx = b.x - a.x, dy = b.y - a.y;
+        const length = Math.hypot(dx, dy);
+        const opacity = kind === 'old' ? 1 - e : kind === 'new' ? e : 1;
+        if (length < 2 * radius + 8 || opacity < 0.005) {
+          group.setAttribute('opacity', '0');
+          continue;
+        }
+        group.setAttribute('opacity', opacity);
+        const ux = dx / length, uy = dy / length;
+        const tip = { x: b.x - ux * (radius + 2.3), y: b.y - uy * (radius + 2.3) };
+        const arrowLength = 5.2 + weight, halfWidth = 2.2 + weight * 0.5;
+        const base = { x: tip.x - ux * arrowLength, y: tip.y - uy * arrowLength };
+        shaft.setAttribute('x1', a.x + ux * (radius + 1.7));
+        shaft.setAttribute('y1', a.y + uy * (radius + 1.7));
+        shaft.setAttribute('x2', base.x + ux);
+        shaft.setAttribute('y2', base.y + uy);
+        head.setAttribute('d', 'M ' + tip.x + ' ' + tip.y + ' L ' +
+          (base.x - uy * halfWidth) + ' ' + (base.y + ux * halfWidth) + ' L ' +
+          (base.x + uy * halfWidth) + ' ' + (base.y - ux * halfWidth) + ' Z');
+      }
+      if (t === 1) {
+        for (const el of edgeElems) if (el.kind === 'old') el.group.remove();
+      }
+    }
+
+    if (!smooth) { paint(1); return; }
+    // Avoid animating a stationary scene when stepping through reads.
+    if (target.every((p, i) => Math.hypot(p.x - start[i].x, p.y - start[i].y) < 0.1)
+        && edgeElems.every(el => el.kind === 'same')) { paint(1); return; }
+    const begin = performance.now();
+    paint(0);
+    function tick(now) {
+      const t = Math.min(1, (now - begin) / 320);
+      paint(t);
+      if (t < 1) animationId = requestAnimationFrame(tick);
+    }
+    animationId = requestAnimationFrame(tick);
+  }
+
+  if (window.ResizeObserver) {
+    const observer = new ResizeObserver(() => {
+      if (!current) return;
+      const rect = svg.getBoundingClientRect();
+      const key = Math.round(rect.width) + ',' + Math.round(rect.height);
+      if (rect.width > 0 && key !== lastBox) render(current[0], current[1], false);
+    });
+    observer.observe(svg);
+  }
+  return render;
+}
+
+function drawArray(container, frame, previousFrame = null, mode = 'basic') {
+  if (!document.getElementById('dsu-array-styles')) {
+    const style = document.createElement('style');
+    style.id = 'dsu-array-styles';
+    style.textContent = `
+      .dsu-array{width:100%;border-collapse:separate;border-spacing:3px 4px;table-layout:fixed;font:600 14px/1.25 "SFMono-Regular",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;color:#19352f}
+      .dsu-array .row-label{width:6.5ch;padding:0 3px 0 0;text-align:left;white-space:nowrap;color:#53695f;font-weight:550;font-size:.86em}
+      .dsu-array th[scope=col]{text-align:center;padding:0 0 2px;font-size:.82em;font-weight:500;color:#677a6e;background:transparent}
+      .dsu-array td{text-align:center;vertical-align:middle;height:29px;padding:0;background:#f7f8f2;border:1px solid #d9dfd3;border-radius:4px}
+      .dsu-array td.watched{border-color:#d8a082;background:#fff6eb}
+      .dsu-array td.written{color:#8c3d1c;border-color:#b65a32;background:#f8d9c4;font-weight:750}
+      .dsu-array td.empty{color:#9ca89f;background:transparent;border-color:transparent;font-weight:400}
+      .dsu-array th.city-active{color:#a04824;font-weight:750}
+      @media(max-width:450px){.dsu-array{font-size:13px;border-spacing:2px 3px}.dsu-array td{height:26px}}
+    `;
+    document.head.appendChild(style);
+  }
+  const table = document.createElement('table');
+  table.className = 'dsu-array';
+  table.setAttribute('aria-label', '当前数组状态');
+  const active = new Set(frame.active || []);
+  const head = table.createTHead().insertRow(), body = table.createTBody();
+  function heading(row, value, scope, className) {
+    const th = document.createElement('th');
+    th.scope = scope; th.className = className; th.textContent = value;
+    row.appendChild(th);
+    return th;
+  }
+  heading(head, '城市', 'col', 'row-label');
+  frame.parent.forEach((_, i) => heading(head, i, 'col', active.has(i) ? 'city-active' : ''));
+  function row(name, values, rootsOnly) {
+    const tr = body.insertRow();
+    heading(tr, name, 'row', 'row-label');
+    values.forEach((value, i) => {
+      const td = tr.insertCell(), root = frame.parent[i] === i;
+      if (rootsOnly && !root) {
+        td.textContent = '·'; td.className = 'empty';
+        td.setAttribute('aria-label', '城市 ' + i + ' 是非根节点');
+      } else {
+        td.textContent = value;
+        const before = previousFrame && previousFrame[name];
+        const mutated = (frame.phase === 'merge' || frame.phase === 'compress') &&
+          before && before[i] !== value;
+        td.className = mutated ? 'written' : active.has(i) ? 'watched' : '';
+        td.setAttribute('aria-label', name + '[' + i + '] 等于 ' + value + (mutated ? '，本步更新' : ''));
+      }
+    });
+  }
+  row('parent', frame.parent, false);
+  if (mode !== 'basic') row('size', frame.size, true);
+  container.replaceChildren(table);
+}
+
+(() => {
+  const get = id => document.getElementById(id);
+  const els = Object.fromEntries(['count','hops','frame-title','frame-note','mobile-line','vars','lines','roads','matrix','arrays','prev','next','play','reset','seek','speed','frame-num','codebox','template','template-name'].map(id => [id,get(id)]));
+  const modeNames = {basic:'基础版',size:'按大小合并',full:'按大小合并＋路径压缩'};
+  const paint = createForest(get('forest'));
+  let mode = 'basic', index = 0, playing = false, timer = null, shownMode = '';
+  const trace = () => DSU.traces[mode];
+  const el = (tag, text, cls) => {const node = document.createElement(tag); node.textContent = text; if(cls)node.className = cls; return node;};
+  const phone = window.matchMedia('(max-width:680px)');
+  const syncCodeBox = () => { els.codebox.open = !phone.matches; };
+  syncCodeBox();
+  if(phone.addEventListener) phone.addEventListener('change',syncCodeBox);
+
+  DSU.edges.forEach(([a,b],edge) => {
+    const btn = el('button',a+'–'+b);
+    btn.type='button'; btn.setAttribute('aria-label','跳至第 '+(edge+1)+' 条道路，'+a+' 和 '+b);
+    btn.onclick=() => {stop();setFrame(trace().findIndex(f => f.edge===edge));};
+    els.roads.appendChild(btn);
+  });
+  const head=els.matrix.createTHead().insertRow();
+  ['i/j',0,1,2,3,4,5].forEach(x => head.appendChild(el('th',x)));
+  const matrixBody=els.matrix.createTBody();
+  DSU.matrix.forEach((row,i) => {
+    const r=matrixBody.insertRow();r.appendChild(el('th',i));
+    row.forEach((v,j) => {const td=r.insertCell();td.textContent=v;if(i<j&&v)td.className='edge';});
+  });
+  function highlight(line, target) {
+    const pattern=/(\b(?:def|if|while|return|True|False)\b|\b(?:find|union)\b|\b\d+\b)/g;
+    let cursor=0;
+    for(const m of line.matchAll(pattern)){
+      target.append(document.createTextNode(line.slice(cursor,m.index)));
+      target.append(el('span',m[0], /^(find|union)$/.test(m[0])?'fn':/^\d/.test(m[0])?'num':'kw'));
+      cursor=m.index+m[0].length;
+    }
+    target.append(document.createTextNode(line.slice(cursor)));
+  }
+  function fillCode() {
+    const lines=DSU.snippets[mode];els.lines.replaceChildren();
+    lines.forEach((code,i)=>{
+      const row=el('div','','ln'), t=el('span','','t');
+      row.appendChild(el('span',String(i+1).padStart(2,'0'),'n'));highlight(code,t);row.appendChild(t);els.lines.appendChild(row);
+    });
+    const init=[
+      'class UnionFind:', '    def __init__(self, n):',
+      '        self.parent = list(range(n))', '        self.count = n',
+    ];
+    if(mode!=='basic')init.push('        self.size = [1] * n');
+    const solution=[
+      'class Solution:', '    def findCircleNum(self, isConnected):',
+      '        n = len(isConnected)', '        uf = UnionFind(n)',
+      '        for i in range(n):','            for j in range(i + 1, n):',
+      '                if isConnected[i][j]:','                    uf.union(i, j)','        return uf.count'
+    ];
+    els.template.textContent=[...init,'',...lines.map(line=>line?'    '+line:''),'','',...solution,'','',
+      'isConnected = [',...DSU.matrix.map(r=>'    ['+r.join(', ')+'],'),']','print(Solution().findCircleNum(isConnected))  # 2'].join('\n');
+    els['template-name'].textContent=modeNames[mode]+' · 含本例输入，可直接运行。';
+  }
+  function focusCode(f){
+    Array.from(els.lines.children).forEach((row,i)=>row.classList.toggle('hi',i>=f.codeLine&&i<=f.codeEnd));
+    if(!els.codebox.open||f.codeLine<0){if(f.codeLine<0)els.lines.scrollTop=0;return;}
+    const row=els.lines.children[f.codeLine], lim=els.lines.getBoundingClientRect(), rect=row.getBoundingClientRect();
+    const end=els.lines.children[f.codeEnd]?.getBoundingClientRect().bottom || rect.bottom;
+    if(rect.top<lim.top+3) els.lines.scrollTop+=rect.top-lim.top-10;
+    else if(end>lim.bottom-3) els.lines.scrollTop+=end-lim.bottom+10;
+  }
+  els.codebox.addEventListener('toggle',()=>{if(els.codebox.open)focusCode(trace()[index]);});
+  function render(animate=true){
+    const list=trace(), f=list[index], last=index===list.length-1, codeChanged=mode!==shownMode;
+    if(codeChanged){fillCode();shownMode=mode;}
+    paint(f,list[index-1]||null,animate&&!codeChanged);
+    drawArray(els.arrays,f,list[index-1]||null,mode);
+    els.count.textContent=f.count;els.hops.textContent=f.hops;
+    els['frame-title'].textContent=f.title;
+    els['frame-note'].textContent=f.note;
+    els['mobile-line'].textContent=f.codeLine<0?'parent = list(range(n))':DSU.snippets[mode][f.codeLine].trim();
+    els.vars.replaceChildren(...Object.entries(f.vars).map(([k,v])=>el('span',k+' = '+v)));
+    focusCode(f);
+    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
+    Array.from(els.roads.children).forEach((b,i)=>{
+      b.classList.toggle('active',i===f.edge);b.classList.toggle('done',i<f.edge);
+      if(i===f.edge)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
+    });
+    els.matrix.querySelectorAll('.selected').forEach(td=>td.classList.remove('selected'));
+    if(f.edge>=0){const [a,b]=DSU.edges[f.edge];matrixBody.rows[a].cells[b+1].classList.add('selected');}
+    els.seek.max=list.length-1;els.seek.value=index;els.seek.setAttribute('aria-valuetext',(index+1)+' / '+list.length+'，'+f.title);
+    els['frame-num'].textContent=(index+1)+' / '+list.length;
+    els.prev.disabled=els.reset.disabled=index===0;
+    els.next.textContent=last?(mode==='full'?'看收益 ↓':'重跑双优化 →'):'下一步 →';
+    els.play.textContent=playing?'Ⅱ 暂停':last?'▷ 重播':'▷ 播放';els.play.setAttribute('aria-pressed',String(playing));
+  }
+  function setFrame(n,animate=true){index=Math.max(0,Math.min(trace().length-1,n));render(animate);}
+  function stop(){if(timer!==null)clearInterval(timer);timer=null;playing=false;els.play.setAttribute('aria-pressed','false');els.play.textContent=index===trace().length-1?'▷ 重播':'▷ 播放';}
+  function start(){
+    stop();if(index===trace().length-1)setFrame(0,false);
+    playing=true;render(false);
+    timer=setInterval(()=>{
+      if(index<trace().length-1)setFrame(index+1);
+      if(index===trace().length-1)stop();
+    },Number(els.speed.value));
+  }
+  function switchMode(next){
+    if(!DSU.modes.includes(next)||next===mode)return;
+    const old=trace(), current=old[index];stop();mode=next;
+    if(current.edge<0){setFrame(0,false);return;}
+    const target=trace(), candidates=target.map((f,i)=>({f,i})).filter(({f})=>f.edge===current.edge);
+    const matching=candidates.filter(({f})=>f.phase===current.phase);
+    const chosen=matching.find(({f})=>f.title===current.title)||
+      matching.find(({f})=>current.phase==='find'||current.phase==='root'?f.vars.x===current.vars.x:false)||
+      (matching.length ? matching[matching.length-1]:candidates.find(({f})=>f.phase==='merge'||f.phase==='same'));
+    setFrame((chosen||candidates[0]).i,false);
+  }
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+  function next(){
+    stop();if(index<trace().length-1){setFrame(index+1);return;}
+    if(mode!=='full'){mode='full';setFrame(0,false);}
+    else get('compare').scrollIntoView({block:'start'});
+  }
+  els.prev.onclick=()=>{stop();setFrame(index-1);};els.next.onclick=next;
+  els.reset.onclick=()=>{stop();setFrame(0,false);};
+  els.play.onclick=()=>{if(playing){stop();render(false);}else start();};
+  els.seek.oninput=()=>{stop();setFrame(Number(els.seek.value),false);};
+  els.speed.onchange=()=>{if(playing)start();};
+  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();render(false);}});
+  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
+    stop();mode=b.dataset.jump==='compress'?'full':'size';
+    const phase=b.dataset.jump==='compress'?'compress':'compare';
+    setFrame(trace().findIndex(f=>f.edge===3&&f.phase===phase),false);
+    get('demo').scrollIntoView({block:'start'});
+  });
+  document.addEventListener('keydown',e=>{
+    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
+    if(e.key==='ArrowRight'&&index<trace().length-1){e.preventDefault();next();}
+    else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();stop();setFrame(index-1);}
+  });
+  render(false);
+})();
+
+</script>
+</body></html>
