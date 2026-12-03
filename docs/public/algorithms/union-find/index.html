@@ -1,98 +1,83 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f7f6ef"><title>并查集 · 五步图解 LeetCode 547 省份数量</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fbfaf5">
+<title>并查集：用「省份数量」看懂查找、合并与优化</title>
 <style>
-:root{--ink:#19352f;--green:#226b53;--muted:#53685e;--line:#ced7cb;--paper:#f7f6ef;--sheet:#fffef9;--tint:#e9f0e6;--orange:#9d461d;--peach:#f9e9d6;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif;color:var(--ink);background:var(--paper);font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
-*{box-sizing:border-box}body,h1,h2,h3,h4,p,figure,ul{margin:0}a{color:var(--green);text-underline-offset:3px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b05a30;outline-offset:3px}button:disabled{opacity:.42;cursor:default}code,.mono{font-family:var(--mono)}code{font-size:.92em}svg{display:block}h1,h2,h3{line-height:1.35}h2{font-size:clamp(20px,2.3vw,29px)}.outer{max-width:1160px;margin:auto;padding:0 30px}.sitehead{border-bottom:1px solid var(--line)}.headerbar{min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px}.brand svg{width:26px;height:24px}.headerbar nav{display:flex;gap:21px}.headerbar nav a{font-size:.82rem;color:var(--muted);text-decoration:none}.headerbar nav a:hover{text-decoration:underline}
-.intro{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(24px,4.6vw,70px);padding:29px 0 25px;align-items:start}
-h1{font:720 clamp(37px,5vw,57px)/1.24 var(--serif);letter-spacing:.025em;margin-bottom:12px}.lead p,.problem p{font-size:.9rem;line-height:1.7}.lead .example{color:var(--muted);margin-top:6px}.ops{display:grid;gap:5px;margin-top:13px;border-top:1px solid var(--line);padding-top:9px}.ops p{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:baseline;font-size:.81rem}.ops code{color:var(--green);font-weight:700;font-size:.95em}.problem{border-left:3px solid #94b49a;padding-left:19px}.problem header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.problem h2{font-size:1.08rem}.problem header a{font-size:.76rem;white-space:nowrap}.problem p{font-size:.84rem;margin-top:4px}.problem details{font-size:.8rem;color:var(--muted)}summary{list-style:none;font-weight:600;color:var(--green)}summary::-webkit-details-marker{display:none}summary:after{content:' ＋'}details[open]>summary:after{content:' −'}
-.map-frame{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin:6px 0 5px;background:#f1f3e9;border-radius:8px;padding:3px 11px}.map-frame figcaption{display:grid;gap:2px;font-size:.64rem;color:var(--muted)}.map-frame figcaption strong{font-size:.72rem;margin-bottom:1px;color:var(--ink)}.map-frame figcaption i{display:inline-block;width:17px;vertical-align:middle;margin-right:5px;border-top:2px solid #52786a}.map-frame i.current{border-color:var(--orange)}.map-frame i.future{border-top:2px dashed #879789}#roadmap{width:100%;height:106px}.matrix-panel{display:flex;gap:12px;align-items:center;margin:8px 0}.matrix-panel table{border-collapse:collapse;font:12px var(--mono);text-align:center}.matrix-panel td,.matrix-panel th{padding:3px 5px}.matrix-panel .road{background:#deeadc;color:var(--green);font-weight:700}.matrix-panel .current{background:var(--peach);color:var(--orange)}.matrix-panel p{font-size:.75rem}
-#demo,#compare,#practice{scroll-margin-top:12px}.lab{border:1px solid #bdccbe;border-radius:14px;background:var(--sheet);overflow:hidden;box-shadow:0 3px 0 #e6e9dd}.labtop{padding:15px 20px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.labtop h2{font-size:1.18rem}.labtop p{font-size:.79rem;color:var(--muted);margin-top:4px}.modes{padding:3px;background:#eef1e8;display:inline-flex;border:1px solid var(--line);border-radius:8px;gap:2px}.modes button{font-size:.8rem;padding:5px 10px;border-radius:5px}.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
-.bar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px 15px;flex-wrap:wrap;padding:9px 20px;background:#f4f6ee}.steps{display:flex;gap:5px;flex-wrap:wrap}.steps button{border-radius:5px;border:1px solid #c8d1c6;background:#fffef9;padding:3px 8px;font:600 .79rem/1.55 var(--mono);white-space:nowrap}
-.steps button[aria-current=step]{color:var(--orange);border-color:#c47b52;background:var(--peach)}.steps button.past:not([aria-current]){background:var(--tint);color:var(--green)}.transport{display:flex;gap:6px;align-items:center}.transport button{border:1px solid #b5c4b7;border-radius:6px;background:var(--sheet);padding:4px 9px;font-size:.76rem;min-height:32px}.transport #next{background:var(--green);color:white;border-color:var(--green)}.transport #reset{background:transparent;border-color:transparent;color:var(--muted);padding-inline:4px}
-.progressline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px 5px}.progressline h3{font-size:1.05rem}.stepmeta{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
-.board{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:5px 20px 17px}
-.forestbox{min-width:0}.canvas{border:1px solid var(--line);border-radius:9px;background-color:#fafbf4;background-image:radial-gradient(#c9d4c4 .8px,transparent .9px);background-size:14px 14px}
-.canvas h3{padding:9px 12px 0;font-size:.82rem}.canvas small{font-weight:400;font-size:.68rem;color:var(--muted);margin-left:4px}
-#forest{width:100%;height:183px}.legend{display:flex;justify-content:center;gap:14px;color:var(--muted);font-size:.66rem;padding:0 7px 7px;flex-wrap:wrap}.legend i{width:8px;height:8px;display:inline-block;vertical-align:0;border-radius:50%;background:#24795c;margin-right:4px}.legend .outline{background:transparent;border:1.8px solid #b3542c}.legend .relink{background:#b3542c;width:13px;height:2px;vertical-align:3px;border-radius:0}
-.stats{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 12px;background:#eff3e8;border-radius:0 0 9px 9px;font-size:.78rem}.stats strong{font:700 1.08rem var(--mono);margin-left:5px;color:var(--green)}.stats span:last-child strong{font-size:.97rem}
-.ledger{min-width:0}.conclusion{background:#f5efdf;border-left:3px solid #c57e4e;padding:8px 11px;border-radius:0 5px 5px 0;font-size:.84rem;font-weight:550}.tracelines{margin-top:8px}.traceline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:1px 0;font-size:.8rem}.traceline code{color:var(--green);min-width:7ch}.traceline b{font-family:var(--mono);font-size:.93em}.traceline small{color:var(--muted);font-size:.9em}.changes{padding:4px 0 0;list-style:none}.changes li{font-size:.77rem;margin-top:2px;line-height:1.55}.changes .tag{color:var(--orange);font-weight:650;margin-right:6px}.groups{margin-top:5px;font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}.groups b{color:var(--ink)}
-.intro-note{font-size:.8rem;color:var(--muted);margin-bottom:4px}.table-title{font-size:.75rem;font-weight:650;margin-top:7px}.parent-table{border-collapse:separate;border-spacing:3px 2px;width:100%;font:600 .81rem/1.3 var(--mono);table-layout:fixed}.parent-table th{text-align:center;font-weight:400;color:var(--muted);font-size:.81em}.parent-table th:first-child{width:49px;text-align:left;font-family:inherit;white-space:nowrap}.parent-table td{text-align:center;border:1px solid #d7ded2;border-radius:4px;padding:3px 0;background:#f4f6ee}.parent-table .changed{background:#f6ddc8;color:#893e20;border-color:#c4845f}.parent-table tr[data-row=before] td{background:transparent;color:var(--muted)}
-#code-ref{margin-top:14px;border-bottom:1px solid var(--line);padding:0 0 14px}#code-ref summary{display:inline-block;font-size:.87rem}#code-ref p{font-size:.77rem;color:var(--muted);margin:6px 0}pre{background:#eef2e8;padding:12px 14px;overflow:auto;border-radius:7px;max-height:450px;font:13px/1.55 var(--mono);tab-size:4}
-.compare{margin:30px 0 0}.compare h2{margin-bottom:7px}.compare>p{font-size:.86rem;color:var(--muted);max-width:880px}.compare-table{border-collapse:collapse;text-align:left;width:100%;margin:9px 0;font-size:.84rem}.compare-table td,.compare-table th{border-bottom:1px solid var(--line);padding:7px 10px 7px 0}.compare-table thead th{font-size:.74rem;color:var(--muted);font-weight:500}.compare-table td:nth-last-child(-n+2){font-family:var(--mono);font-weight:650}.peek{font-size:.79rem;color:var(--green);text-decoration:underline;text-underline-offset:3px;margin-top:5px;padding:4px 0}
-footer{border-top:1px solid var(--line);padding:13px 0 22px;margin-top:23px;font-size:.76rem}
-@media(max-width:800px){.outer{padding:0 18px}.intro{gap:18px}.labtop,.bar{padding-inline:14px}.progressline,.board{padding-inline:14px}.board{gap:12px}}
-@media(max-width:680px){.outer{padding:0 12px}.headerbar{min-height:43px}.brand{font-size:.84rem}.headerbar nav{gap:13px}.headerbar nav a{font-size:.72rem}.intro{display:block;padding:15px 0}.lead p{font-size:.84rem}.lead .example{margin-top:4px}.ops{margin:7px 0 14px;padding-top:6px;gap:3px}.ops p{font-size:.77rem;grid-template-columns:100px 1fr;gap:4px}h1{font-size:35px;margin-bottom:6px}.problem{padding:9px 11px;background:#f0f2e8;border-radius:0 7px 7px 0}.problem h2{font-size:1rem}.problem p{font-size:.78rem}.map-frame{margin:4px 0;padding:0 2px}.map-frame figcaption{font-size:.62rem}#roadmap{height:98px}.matrix-panel th,.matrix-panel td{padding:2px 3px}.labtop{padding:10px;gap:6px}.labtop h2{font-size:1.03rem}.labtop p{font-size:.75rem}.modes{padding:2px}.modes button{font-size:.75rem;padding:4px 8px}.bar{padding:6px 10px;gap:5px;align-items:center}.steps{gap:3px}.steps button{font-size:.74rem;padding:3px 6px}.transport{gap:3px}.transport button{font-size:.72rem;min-height:29px;padding:3px 6px}.progressline{padding:9px 10px 3px}.progressline h3{font-size:.94rem}.stepmeta{font-size:.68rem}.board{display:flex;flex-direction:column;gap:8px;padding:3px 10px 10px}#forest{height:160px}.legend{font-size:.61rem;padding-bottom:4px}.canvas h3{padding:6px 9px 0}.stats{padding:4px 9px}.conclusion{padding:6px 8px}.table-title{margin-top:5px}.tracelines{margin-top:5px}.compare-table{font-size:.76rem}.compare-table td,.compare-table th{padding-right:5px}.compare{margin-top:22px}.compare>p{font-size:.8rem}}
-@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
-</style>
-</head><body>
-<header class="sitehead"><div class="outer headerbar"><a href="#top" class="brand"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="页内导航"><a href="#demo">五步演示</a><a href="#compare">优化对照</a><a href="#practice">练习题单</a></nav></div></header>
-<main id="top" class="outer">
-<div class="intro">
-<section class="lead"><h1>并查集</h1><p>并查集是一种记录<strong>哪些元素属于同一组</strong>的数据结构。开始时，每个元素单独成组。每当得知两个元素应该同组，就把它们所在的两组合并。</p>
-<p class="example">例如，A 和 B 同组，B 和 C 同组，那么 A 和 C 也同组。给每组选一个代表，就可以通过比较代表来判断两个元素是否同组。</p>
-<div class="ops"><p><code>find(x)</code><span>查找并返回元素 x 所在组的代表。</span></p><p><code>union(a, b)</code><span>先查两者的代表。代表不同就合并两组，代表相同就保留原分组。</span></p></div></section>
-<section class="problem" id="problem"><header><h2>例题 · 省份数量</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">力扣 547 ↗</a></header>
-<p>给定城市之间的双向道路。能直接到达或经其他城市中转到达的城市，都算在同一个省份。题目要求返回<strong>省份总数</strong>。一座孤立的城市也算一个省份。</p>
-<p>本例有 6 座城市，编号 0～5。输入矩阵中，<code>isConnected[i][j] = 1</code> 表示 i、j 直接相连。图中共有 <strong>5 条道路</strong>。例如，城市 0 和 1 能经城市 4 中转，所以它们属于同一个省份。</p>
-<figure class="map-frame"><svg id="roadmap" role="img" aria-label="六座城市的五条双向道路"></svg><figcaption><strong>题目给的道路</strong><span><i class="future"></i>待读取</span><span><i class="current"></i>本步读取</span><span><i></i>已读取</span></figcaption></figure>
-<details><summary>查看输入矩阵</summary><div class="matrix-panel"><table id="matrix" aria-label="城市连接矩阵"></table><p>矩阵关于主对角线对称。从上到下读上三角，跳过主对角线，每条道路只读一次。演示沿用这个顺序。</p></div></details></section></div>
+:root{--paper:#fbfaf5;--sheet:#fffefa;--ink:#203b32;--muted:#56685e;--green:#22694e;--line:#d3dbce;--wash:#eff4ea;--warm:#995126;--pale:#f9ecdc;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;font:17px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}h1{font-size:clamp(45px,6vw,68px);letter-spacing:.04em;margin-bottom:22px}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar nav{display:flex;gap:22px}.bar nav a{font-size:.8rem;color:var(--muted);text-decoration:none}.bar a:hover{text-decoration:underline}
+main>section{padding-block:48px;border-bottom:1px solid var(--line);scroll-margin-top:16px}main>#intro{padding-top:45px}main>section>p,.opt-item>p{max-width:43em}section p+p{margin-top:12px}#intro .lead{font-size:1.08rem}.functions{margin-top:22px}.functions div{display:grid;grid-template-columns:minmax(112px,7.5em) 1fr;gap:10px;padding-block:5px}.functions dt{color:var(--green);font-weight:650}
+.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.input{margin-top:18px}.input summary,.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:.86rem}.input p,.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}.input pre{width:fit-content}
+pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:auto;background:var(--wash);font-size:.81rem;line-height:1.65}
+.walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
+.controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
+.diagram{background:#f5f8ee;border-bottom:1px solid var(--line);padding:14px 20px 10px}.diagram figcaption{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:.76rem;color:var(--muted)}.diagram figcaption strong{font-size:.86rem;color:var(--ink)}.diagram svg{display:block;width:100%;height:228px}.diagram-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:.72rem;color:var(--muted);line-height:1.45}.dot,.rim,.stroke{display:inline-block;margin-right:5px;vertical-align:1px}.dot,.rim{width:8px;height:8px;border-radius:50%}.dot{background:#24795c}.rim{border:1.5px solid #b3542c}.stroke{vertical-align:4px;width:15px;height:2px;background:#b3542c}
+.walk-details{padding:20px 24px 23px}.outcome{font-size:1rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.readpaths{font-size:.85rem;color:var(--muted);margin-top:7px;display:flex;gap:3px 22px;flex-wrap:wrap;line-height:1.6}.readpaths code{font-size:.94em}.writes{list-style:none;padding:0;margin-top:9px;font-size:.85rem}.writes li{margin:3px 0}.writes b{color:var(--warm);font-weight:650;margin-right:7px}.writes:empty{display:none}.state{margin-top:14px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;font:500 .88rem/1.65 var(--mono);font-variant-numeric:tabular-nums;text-align:center}.state th,.state td{padding:5px 3px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:125px;text-align:left;color:var(--muted);font:500 .75rem/1.5 "PingFang SC","Microsoft YaHei",sans-serif}.state thead th{color:var(--muted);font-size:.82em}.state table+table{margin-top:4px}.state [data-role=ranks] td{color:var(--muted)}.state .diff{color:#8b4020;background:var(--pale);font-weight:700}.final-groups{color:var(--green);font-size:.86rem;margin-top:9px}.final-groups:empty{display:none}.refcode{margin-top:15px}
+.opt-item{margin:26px 0 0}.opt-item h3{margin-bottom:8px}.opt-item p+p{margin-top:8px}.opt-item .formula{color:var(--green);font-family:var(--mono);font-size:.87rem;background:var(--wash);padding:9px 14px;border-left:3px solid #a4b9a4;width:fit-content;margin:12px 0}.note{color:var(--muted);font-size:.88rem}
+.comparison{width:100%;border-collapse:collapse;text-align:left;margin:18px 0;font-size:.92rem;font-variant-numeric:tabular-nums}.comparison th,.comparison td{padding:10px 9px 10px 0;border-bottom:1px solid var(--line)}.comparison thead th{font-size:.8rem;color:var(--muted);font-weight:500}.comparison tbody th{font-weight:600}.comparison .total{color:var(--green);font:700 1.08rem var(--mono)}
+.exercise-list{list-style:none;padding:0}.exercise-list a{display:flex;align-items:baseline;gap:16px;padding:8px 0;text-decoration:none;width:fit-content;max-width:100%}.exercise-title{color:var(--ink)}.exercise-list a:hover .exercise-title{text-decoration:underline}.exercise-no{width:4ch;color:var(--green);font:550 .85rem var(--mono);flex-shrink:0}.foot{padding:18px 0 32px;font-size:.8rem}
+@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}.bar nav{gap:12px}.bar nav a{font-size:.74rem}main>section{padding-block:34px}main>#intro{padding-top:29px}h1{font-size:43px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:195px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:76px}.state th,.state td{padding:5px 1px}.readpaths{gap:1px 13px}.comparison{font-size:.84rem}.comparison th,.comparison td{padding:8px 5px 8px 0}.comparison thead th{font-size:.74rem}.opt-item{margin-top:22px}.opt-item .formula{font-size:.8rem}.exercise-list a{padding:7px 0}.exercise-no{font-size:.81rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+</style></head>
+<body>
+<header class="mast"><div class="wrap bar"><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="文章目录"><a href="#basic">基础演示</a><a href="#optimizations">两种优化</a><a href="#practice">题单</a></nav></div></header>
+<main class="wrap">
+<section id="intro"><h1>并查集</h1>
+<p class="lead">并查集用来维护元素的分组。最初每个元素单独成组。遇到一条“这两个元素属于同一组”的关系，就把它们各自所在的整个组合并起来。</p>
+<p>例如，已知 A 和 B 同组，后来又得知 B 和 C 同组，三个元素就归到了一起。为了快速判断 A 和 C 是否同组，并查集给每组选出一个代表。两个元素找到同一个代表，就属于同一组。</p>
+<dl class="functions"><div><dt><code>find(x)</code></dt><dd>查找 x 所在组的代表。</dd></div><div><dt><code>union(a, b)</code></dt><dd>找出 a 和 b 各自的代表。代表不同时合并两组，代表相同时保留现有分组。</dd></div></dl>
+</section>
+<section id="problem"><div class="problem-header"><h2>例题：省份数量</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 ↗</a></div>
+<p>给你 <code>n</code> 座城市，以及一张 <code>n × n</code> 的连接矩阵。对于两座不同的城市 i、j，矩阵值为 <code>1</code> 表示它们之间有直达道路，为 <code>0</code> 表示没有直达道路。道路都是双向的。</p>
+<p><strong>能互相到达的所有城市合为一个省份</strong>，中途经过其他城市也算。孤立的城市自己构成一个省份。题目要求返回一个整数：这些城市总共构成多少个省份？</p>
+<figure class="sample">
+<svg viewBox="0 0 470 145" role="img" aria-label="城市道路示例。0 连 4，1 连 3 和 4，2 连 4，3 连 4。5 没有道路。"><g stroke="#6b8d75" stroke-width="2.6" fill="none"><path d="M55 36 170 74 282 36 282 112 170 74 55 112"/></g><g stroke="#678d74" fill="#eaf2e6" stroke-width="1.7"><circle cx="55" cy="36" r="16"/><circle cx="55" cy="112" r="16"/><circle cx="170" cy="74" r="16"/><circle cx="282" cy="36" r="16"/><circle cx="282" cy="112" r="16"/><circle cx="418" cy="74" r="16" fill="#fffefa"/></g><g fill="#203b32" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="16"><text x="55" y="36">0</text><text x="55" y="112">2</text><text x="170" y="74">4</text><text x="282" y="36">1</text><text x="282" y="112">3</text><text x="418" y="74">5</text></g></svg>
+<figcaption>本例中，0 和 1 可以经 4 中转。城市 0～4 彼此可达，城市 5 单独成组，因此答案是 <strong>2</strong>。</figcaption></figure>
+<details class="input"><summary>本例输入矩阵</summary><pre id="matrix"></pre><p>主对角线上的 1 表示城市自身。按行读取主对角线上方的 1，恰好得到五条互不重复的道路。</p></details></section>
+<section id="basic"><h2>基础版并查集</h2><p>用数组 <code>parent</code> 存每个节点的父节点。查找时沿父指针向上走，遇到 <code>parent[x] == x</code> 的节点就到了根，根就是这组的代表。</p><p>按矩阵顺序，五条道路依次是 (0, 4)、(1, 3)、(1, 4)、(2, 4)、(3, 4)。基础版固定把第二个根挂到第一个根下。每成功合并一次，省份数就减 1。</p><div class="walk"><div class="walk-top"><div><strong class="walk-title" data-role="title">初始状态</strong><small data-role="counter" aria-live="polite">0 / 5</small></div>
+<div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
+<figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
+<div class="walk-details"><p class="outcome" data-role="outcome"></p><div data-role="paths" class="readpaths"></div><ul data-role="writes" class="writes"></ul><div class="state"><table data-role="parents" aria-label="处理前后的父节点数组"></table></div><p class="final-groups" data-role="groups"></p></div></div>
+<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+</section>
+<section id="optimizations"><h2>两处可以优化</h2>
+<div class="opt-item"><h3>路径压缩 · 改进查找</h3><p>基础版的第四步查找城市 4，要经过 <code>4 → 0 → 1</code> 才找到根 1。既然已经找到了根，就可以把沿途节点的父指针直接改到根上。</p>
+<p class="formula">查找前　4 → 0 → 1<br>压缩后　4 → 1，0 → 1</p>
+<p>这次仍要走完原来的两条边，省份数也保持原值。节省发生在下次查找时：从 4 出发，可以跳过 0。</p></div>
+<div class="opt-item"><h3>按秩合并 · 改进合并方向</h3><p>每棵树的根保存一个<strong>秩（rank）</strong>，用它估计树高。单节点的秩为 0。合并两棵树时，把秩低的根挂到秩高的根下。若两根同秩，任选一个做新根，并把新根的秩加 1。</p>
+<p>在第三步，两棵树的根 1 和 0 的秩都为 1。按本例的约定，同秩时保留第一个根，于是 0 挂到 1 下，根 1 的秩升到 2。到了第四步：</p>
+<p class="formula">rank[2] = 0，rank[1] = 2　⇒　2 → 1</p>
+<p>这样只有城市 2 的深度增加。基础版在同一步把 1 挂到 2 下，让原来以 1 为根的四个节点全部加深了一层。路径压缩可能降低树的实际高度，秩仍保留为树高的上界。</p></div></section>
+<section id="optimized"><h2>用两种优化重走五步</h2><p>输入和道路顺序与基础版相同。每次先在查找中压缩路径，再按两个根的秩决定合并方向。</p><div class="walk"><div class="walk-top"><div><strong class="walk-title" data-role="title">初始状态</strong><small data-role="counter" aria-live="polite">0 / 5</small></div>
+<div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
+<figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
+<div class="walk-details"><p class="outcome" data-role="outcome"></p><div data-role="paths" class="readpaths"></div><ul data-role="writes" class="writes"></ul><div class="state"><table data-role="parents" aria-label="处理前后的父节点数组"></table><table data-role="ranks" aria-label="根节点的秩，列顺序为城市 0 到 5"></table></div><p class="final-groups" data-role="groups"></p></div></div>
+<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+</section>
+<section id="compare"><h2>同样五条道路，查找少走了几步？</h2><p>每沿一条父指针向上走一次计 1 步，从根本身开始查找计 0 步。下表统计为道路两端找根时，沿父指针走过的总步数。</p>
+<table class="comparison"><thead><tr><th>实现</th><th>前四条合计</th><th>第五条</th><th>五条合计</th></tr></thead><tbody id="costs"></tbody></table>
+<p>两版都得到 <strong>2 个省份</strong>。差异出现在最后处理 <code>(3, 4)</code> 时：基础版查 3 走 <code>3 → 1 → 2</code>，查 4 走 <code>4 → 0 → 1 → 2</code>，共 5 步。两种优化一起用，两条路径变为 <code>3 → 1</code> 和 <code>4 → 1</code>，合计 2 步。</p>
+<p class="note">对于一般规模的输入，基础版单次查找最坏为 O(n)。同时使用路径压缩与按秩合并后，每次查找或合并的均摊时间复杂度为 O(α(n))，其中 α 是增长极慢的反阿克曼函数。本题读连接矩阵仍需 O(n²) 时间。</p>
+</section>
+<section id="practice" aria-labelledby="exercise-heading">
+  <h2 id="exercise-heading">并查集练习题单</h2>
+  <ul class="exercise-list">
+    <li><a href="https://leetcode.cn/problems/find-if-path-exists-in-graph/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1971</span> <span class="exercise-title">寻找图中是否存在路径</span></a></li>
+    <li><a href="https://leetcode.cn/problems/redundant-connection/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">684</span> <span class="exercise-title">冗余连接</span></a></li>
+    <li><a href="https://leetcode.cn/problems/number-of-islands/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">200</span> <span class="exercise-title">岛屿数量</span></a></li>
+    <li><a href="https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1319</span> <span class="exercise-title">连通网络的操作次数</span></a></li>
+    <li><a href="https://leetcode.cn/problems/satisfiability-of-equality-equations/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">990</span> <span class="exercise-title">等式方程的可满足性</span></a></li>
+    <li><a href="https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1061</span> <span class="exercise-title">按字典序排列最小的等效字符串</span></a></li>
+    <li><a href="https://leetcode.cn/problems/accounts-merge/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">721</span> <span class="exercise-title">账户合并</span></a></li>
+    <li><a href="https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">947</span> <span class="exercise-title">移除最多的同行或同列石头</span></a></li>
+    <li><a href="https://leetcode.cn/problems/min-cost-to-connect-all-points/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1584</span> <span class="exercise-title">连接所有点的最小费用</span></a></li>
+    <li><a href="https://leetcode.cn/problems/path-with-minimum-effort/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1631</span> <span class="exercise-title">最小体力消耗路径</span></a></li>
+    <li><a href="https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/description/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1697</span> <span class="exercise-title">检查边长度限制的路径是否存在</span></a></li>
+    <li><a href="https://leetcode.cn/problems/number-of-good-paths/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">2421</span> <span class="exercise-title">好路径的数目</span></a></li>
+  </ul>
+</section>
 
-<section id="demo" class="lab" aria-labelledby="demo-title"><div class="labtop"><div><h2 id="demo-title">用五条道路算出省份数</h2><p>每点一次「下一步」，就处理一条道路。也可以直接选一对城市，查看该步结果。</p></div>
-<div class="modes" role="group" aria-label="并查集版本"><button data-mode="basic" aria-pressed="true">基础版</button><button data-mode="compressed" aria-pressed="false">路径压缩版</button></div></div>
-<div class="bar"><div class="steps" id="steps" role="group" aria-label="按读取顺序选择道路"></div><div class="transport"><button id="reset" disabled>重置</button><button id="prev" disabled>← 上一步</button><button id="next">下一步 →</button></div></div>
-<div class="progressline"><h3 id="step-title">初始状态</h3><span id="step-counter" class="stepmeta" aria-live="polite">已处理 0 / 5 条道路</span></div>
-<div class="board"><div class="forestbox"><div class="canvas"><h3>分组的树形表示 <small>箭头由子节点指向父节点</small></h3><svg id="forest" role="img"></svg><div class="legend"><span><i></i>组的代表（根）</span><span><i class="outline"></i>本条道路端点</span><span><i class="relink"></i>本步改写的父指针</span></div>
-<div class="stats"><span>当前省份数 <strong id="count">6</strong></span><span>本步向上查找 <strong id="hops">0</strong> 次</span></div></div></div>
-<div class="ledger"><p id="result" class="conclusion"></p><div class="tracelines" id="paths"></div><ul id="writes" class="changes"></ul>
-<h4 class="table-title">父节点数组 <code>parent</code></h4><table id="parent-table" class="parent-table" aria-label="本步处理前后的父节点数组"></table><p class="groups" id="groups"></p></div></div></section>
-<details id="code-ref"><summary>展开 Python 参考代码</summary><p id="code-mode"></p><pre><code id="source"></code></pre></details>
-<section class="compare" id="compare"><h2>路径压缩省在哪一步？</h2><p>查找走到根以后，把沿途节点的父指针直接改为这个根，这叫<strong>路径压缩</strong>。两版都把第二个根挂到第一个根下，差别只在查找时是否改写沿途的父指针。</p>
-<table class="compare-table"><thead><tr><th scope="col">版本</th><th scope="col">第五步查找城市 4</th><th scope="col">这次查找</th><th scope="col">五步合计¹</th></tr></thead><tbody id="costs"></tbody></table>
-<p>第四步查找时，压缩版把 <code>4 → 0 → 1</code> 缩为 <code>4 → 1</code>。随后两版都把根 1 挂到根 2 下。到第五步再查 4，压缩版便少经过城市 0。</p>
-<p style="font-size:.75rem;margin-top:5px">¹ 每沿一条父指针向上走一次计一次，合计包含五条道路两端的所有查找。</p><button class="peek" id="peek">查看第四步的指针变化 ↑</button></section>
-<style>
-#practice.uf-practice { margin-block:42px 12px; scroll-margin:22px; color:var(--ink,#19352f); }
-#practice.uf-practice h2 { margin:0 0 18px; font-size:clamp(23px,3vw,32px); line-height:1.3; letter-spacing:-.035em; }
-#practice .pr-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.4vw,32px); }
-#practice .pr-group { min-width:0; }
-#practice .pr-group h3 { padding:0 0 8px; margin:0; border-bottom:2px solid var(--green,#24795c); color:var(--ink,#19352f); font-size:16px; line-height:1.5; font-weight:650; }
-#practice .pr-group ul { list-style:none; margin:0; padding:0; }
-#practice .pr-group li { margin:0; padding:0; border-bottom:1px solid var(--line,#d5dbcf); }
-#practice .pr-group a { display:grid; grid-template-columns:3.1ch minmax(0,1fr) 12px; gap:3px 12px; align-items:baseline; padding:13px 0; min-height:44px; color:inherit; text-decoration:none; box-sizing:border-box; }
-#practice .pr-group a:focus-visible { outline:2px solid var(--green,#24795c); outline-offset:1px; }
-#practice .pr-group a:hover strong { text-decoration:underline; text-underline-offset:3px; }
-#practice .pr-num { color:var(--green,#24795c); font:550 12px/1.5 var(--mono,monospace); font-variant-numeric:tabular-nums; align-self:start; }
-#practice .pr-group strong { color:var(--ink,#19352f); font-size:14px; font-weight:650; line-height:1.4; }
-#practice .pr-group small { color:var(--muted,#5f7067); display:block; grid-column:2/-1; font-size:12px; line-height:1.6; }
-#practice .pr-link-icon { width:12px; height:12px; color:var(--green,#24795c); }
-@media(max-width:820px) { #practice .pr-groups { grid-template-columns:1fr; gap:22px; } #practice .pr-group a { padding:9px 0; } }
-</style>
-<section id="practice" class="uf-practice" aria-labelledby="pr-title">
-<h2 id="pr-title">并查集练习题单</h2>
-<div class="pr-groups">
-<div class="pr-group"><h3>连通性与组数</h3><ul>
-<li><a href="https://leetcode.cn/problems/find-if-path-exists-in-graph/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1971</span><strong>寻找图中是否存在路径</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>处理所有边后，用两个端点的根判断可达性。</small></a></li>
-<li><a href="https://leetcode.cn/problems/redundant-connection/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">684</span><strong>冗余连接</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按输入顺序加边，找出首次合并失败的边。</small></a></li>
-<li><a href="https://leetcode.cn/problems/number-of-islands/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">200</span><strong>岛屿数量</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>只为陆地计数，再合并相邻的陆地格。</small></a></li>
-<li><a href="https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1319</span><strong>连通网络的操作次数</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>先判断线缆够不够，再用组数计算移动次数。</small></a></li>
-</ul></div>
-<div class="pr-group"><h3>等价关系与建模</h3><ul>
-<li><a href="https://leetcode.cn/problems/satisfiability-of-equality-equations/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">990</span><strong>等式方程的可满足性</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>先合并等式，再检查不等式是否与分组冲突。</small></a></li>
-<li><a href="https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1061</span><strong>按字典序排列最小的等效字符串</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>合并等价字符，并记录每组字典序最小的字符。</small></a></li>
-<li><a href="https://leetcode.cn/problems/accounts-merge/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">721</span><strong>账户合并</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>用相同邮箱识别同组账户，再按根汇总邮箱。</small></a></li>
-<li><a href="https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/" target="_blank" rel="noopener noreferrer"><span class="pr-num">947</span><strong>移除最多的同行或同列石头</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>把同行或同列的石头连成组，推导每组最多能移走几块。</small></a></li>
-</ul></div>
-<div class="pr-group"><h3>有序合并与离线查询</h3><ul>
-<li><a href="https://leetcode.cn/problems/min-cost-to-connect-all-points/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1584</span><strong>连接所有点的最小费用</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按费用从低到高尝试连边，只累加成功合并的费用。</small></a></li>
-<li><a href="https://leetcode.cn/problems/path-with-minimum-effort/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1631</span><strong>最小体力消耗路径</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按高度差逐步加边，找出起点与终点首次连通的阈值。</small></a></li>
-<li><a href="https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1697</span><strong>检查边长度限制的路径是否存在</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按阈值处理查询，每次只纳入边长严格小于阈值的边。</small></a></li>
-<li><a href="https://leetcode.cn/problems/number-of-good-paths/" target="_blank" rel="noopener noreferrer"><span class="pr-num">2421</span><strong>好路径的数目</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按节点值分批合并，再统计每组中本批节点能组成的路径。</small></a></li>
-</ul></div>
-</div></section>
-</main><footer><div class="outer"><a href="#top">回到顶部 ↑</a></div></footer>
+</main><footer class="wrap foot"><a href="#intro">回到顶部 ↑</a></footer>
 <script>
 const ROAD = (() => {
   const matrix = [
@@ -127,16 +112,30 @@ const ROAD = (() => {
     return [...groups.values()];
   }
 
-  function run(compressed) {
+  const modes = ['basic', 'ranked', 'compressed', 'optimized'];
+
+  function options(mode) {
+    if (!modes.includes(mode)) throw new RangeError('Unknown mode');
+    return {
+      ranked: mode === 'ranked' || mode === 'optimized',
+      compressed: mode === 'compressed' || mode === 'optimized'
+    };
+  }
+
+  function run(mode) {
+    const {ranked, compressed} = options(mode);
     const parent = matrix.map((_, i) => i);
+    const rank = parent.map(() => 0);
     let count = parent.length, totalHops = 0;
     const frames = [{
       parent: [...parent], before: [...parent], count, countBefore: count,
       edge: -1, phase: 'init', route: [], active: [], hops: 0, totalHops,
-      paths: [[], []], roots: [], writes: [], groups: groupsFrom(parent)
+      paths: [[], []], roots: [], writes: [], groups: groupsFrom(parent),
+      rank: [...rank], rankBefore: [...rank], rankWrites: [], unionDecision: null
     }];
     edges.forEach(([a, b], edge) => {
       const before = [...parent], countBefore = count, writes = [];
+      const rankBefore = [...rank], rankWrites = [];
       function write(node, to, kind) {
         const from = parent[node];
         if (from !== to) {
@@ -156,26 +155,39 @@ const ROAD = (() => {
       const roots = paths.map(path => path[path.length - 1]);
       const [ra, rb] = roots;
       const merged = ra !== rb;
+      const rankA = rank[ra], rankB = rank[rb];
+      const tie = merged && ranked && rankA === rankB;
+      const winner = ranked && rankB > rankA ? rb : ra;
+      const loser = merged ? (winner === ra ? rb : ra) : null;
       if (merged) {
-        write(rb, ra, 'merge');
+        write(loser, winner, 'merge');
+        if (tie) {
+          rankWrites.push({node: winner, from: rank[winner], to: rank[winner] + 1});
+          rank[winner]++;
+        }
         count--;
       }
+      const unionDecision = {
+        ra, rb, rankA, rankB, winner, loser, ranked, tie,
+        increment: tie, same: !merged
+      };
       const hops = paths[0].length + paths[1].length - 2;
       totalHops += hops;
-      const route = merged ? [rb, ra] : pathFrom(parent, b);
+      const route = merged ? [loser, winner] : pathFrom(parent, b);
       frames.push({
         parent: [...parent], before, count, countBefore, edge,
         phase: merged ? 'merge' : 'same', route,
         active: [...new Set([a, b, ...roots])], hops, totalHops,
-        paths, roots, writes, groups: groupsFrom(parent)
+        paths, roots, writes, groups: groupsFrom(parent),
+        rank: [...rank], rankBefore, rankWrites, unionDecision
       });
     });
     return frames;
   }
 
   function python(mode) {
-    if (mode !== 'basic' && mode !== 'compressed') throw new RangeError('Unknown mode');
-    const find = mode === 'compressed'
+    const {ranked, compressed} = options(mode);
+    const find = compressed
       ? [
           '        path = []',
           '        while x != self.parent[x]:',
@@ -194,6 +206,7 @@ const ROAD = (() => {
       'class UnionFind:',
       '    def __init__(self, n):',
       '        self.parent = list(range(n))',
+      ...(ranked ? ['        self.rank = [0] * n'] : []),
       '        self.count = n',
       '',
       '    def find(self, x):',
@@ -204,7 +217,15 @@ const ROAD = (() => {
       '        rb = self.find(b)',
       '        if ra == rb:',
       '            return False',
+      ...(ranked ? [
+        '        if self.rank[ra] < self.rank[rb]:',
+        '            ra, rb = rb, ra'
+      ] : []),
       '        self.parent[rb] = ra',
+      ...(ranked ? [
+        '        if self.rank[ra] == self.rank[rb]:',
+        '            self.rank[ra] += 1'
+      ] : []),
       '        self.count -= 1',
       '        return True',
       '',
@@ -221,8 +242,8 @@ const ROAD = (() => {
     ].join('\n');
   }
 
-  const trace = {basic: run(false), compressed: run(true)};
-  return {edges, matrix, trace, python};
+  const trace = Object.fromEntries(modes.map(mode => [mode, run(mode)]));
+  return {edges, matrix, modes, trace, python};
 })();
 
 // SVG forests use a parent array; layout order is stable within each component.
@@ -419,159 +440,107 @@ function createForest(svg) {
 }
 
 // The input is an undirected graph. Its fixed geometry never follows the forest layout.
-function createRoadMap(svg) {
-  const coordinates = [[34,29],[169,28],[34,106],[169,107],[90,68],[262,68]];
-  const roads = [[0,4],[1,3],[1,4],[2,4],[3,4]];
-  const ns = 'http://www.w3.org/2000/svg';
-  const append = (tag, attrs) => {
-    const el = document.createElementNS(ns, tag);
-    Object.entries(attrs).forEach(([key,value]) => el.setAttribute(key,value));
-    svg.appendChild(el);
-    return el;
-  };
-  svg.replaceChildren();
-  svg.setAttribute('viewBox','0 0 294 136');
-  svg.setAttribute('role','img');
-  const lines = roads.map(([a,b]) => append('line', {
-    x1:coordinates[a][0], y1:coordinates[a][1], x2:coordinates[b][0], y2:coordinates[b][1],
-    'data-road':a + '-' + b, 'stroke-linecap':'round'
-  }));
-  const cityNodes = coordinates.map(([x,y],i) => {
-    const dot = append('circle',{cx:x,cy:y,r:13.5,'stroke-width':1.5,'data-city':i});
-    const number = append('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',
-      'font-family':'ui-monospace, Consolas, monospace','font-weight':'650','font-size':'14.5'});
-    number.textContent = i;
-    return {dot,number};
-  });
-  const render = step => {
-    const current = Math.max(0, Math.min(roads.length, Math.floor(Number(step) || 0)));
-    const edge = roads[current-1] || [];
-    const touched = new Set(roads.slice(0,current).flat());
-    lines.forEach((line,i) => {
-      const state = i + 1 === current ? 'current' : i < current ? 'processed' : 'future';
-      line.dataset.state = state;
-      line.setAttribute('stroke',state === 'current' ? '#b3542c' : state === 'processed' ? '#398365' : '#87998e');
-      line.setAttribute('stroke-width',state === 'current' ? 3.6 : state === 'processed' ? 2.5 : 1.8);
-      line.setAttribute('stroke-dasharray',state === 'future' ? '4 4' : 'none');
-    });
-    cityNodes.forEach(({dot,number},i) => {
-      const focus = edge.includes(i), seen=touched.has(i);
-      dot.setAttribute('fill',focus ? '#fce3d0' : seen ? '#e0efe5' : '#fffdf7');
-      dot.setAttribute('stroke',focus ? '#b3542c' : seen ? '#398365' : '#829488');
-      number.setAttribute('fill',focus ? '#8b401f' : '#19352f');
-    });
-    svg.setAttribute('aria-label', '城市直接道路。0—4、1—3、1—4、2—4、3—4。城市 5 独立。' +
-      (current ? '当前处理第 ' + current + ' 条道路 ' + edge.join('—') + '。' : '初始状态，尚未处理道路。'));
-  };
-  render(0);
-  return render;
-}
 
 (() => {
-  const byId = id => document.getElementById(id);
   const make = (tag, text, cls) => {
-    const element = document.createElement(tag);
-    element.textContent = text;
-    if (cls) element.className = cls;
-    return element;
+    const e = document.createElement(tag);
+    if (text !== undefined) e.textContent = text;
+    if (cls) e.className = cls;
+    return e;
   };
-  const forest = createForest(byId('forest'));
-  const roadMap = createRoadMap(byId('roadmap'));
-  const n = ROAD.matrix.length, last = ROAD.edges.length;
-  let mode = 'basic', step = 0, lastRenderedMode;
-  const roadButtons = ROAD.edges.map(([a,b], idx) => {
-    const button = make('button', a + '↔' + b);
-    button.type = 'button'; button.dataset.step = idx + 1;
-    button.setAttribute('aria-label', '第 ' + (idx + 1) + ' 步，城市 ' + a + ' 与 ' + b);
-    button.onclick = () => change(mode, idx + 1);
-    byId('steps').appendChild(button); return button;
-  });
-  const matrixBody = byId('matrix').createTBody();
-  const matrixHead = byId('matrix').createTHead().insertRow();
-  ['i/j',...Array.from({length:n},(_,i)=>i)].forEach(label=>matrixHead.appendChild(make('th',label)));
-  ROAD.matrix.forEach((row,i)=>{
-    const tr=matrixBody.insertRow(); tr.appendChild(make('th',i));
-    row.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(i<j&&v)td.className='road';});
-  });
-  function showParents(frame) {
-    const table=byId('parent-table');table.replaceChildren();
-    const head=table.createTHead().insertRow();
-    ['城市 x',...Array.from({length:n},(_,i)=>i)].forEach(t=>{const th=make('th',t);th.scope='col';head.appendChild(th);});
-    const body=table.createTBody();
-    for(const [key,values,label] of [['before',frame.before,'处理前'],['after',frame.parent,'处理后']]){
-      const row=body.insertRow();row.dataset.row=key;
-      const th=make('th',label);th.scope='row';row.appendChild(th);
+  const n = ROAD.matrix.length;
+  document.getElementById('matrix').textContent = '[\n'+ROAD.matrix.map(r=>'  ['+r.join(', ')+']').join(',\n')+'\n]';
+
+  function table(node, header, rows) {
+    node.replaceChildren();
+    if (header) {
+      const head = node.createTHead().insertRow();
+      for (const value of ['城市',...ROAD.matrix.map((_,i)=>i)]) {
+        const th = make('th',value); th.scope='col'; head.appendChild(th);
+      }
+    }
+    const body = node.createTBody();
+    for (const {id,label,values,prior,roots} of rows) {
+      const tr=body.insertRow();tr.dataset.row=id;
+      const labelCell=make('th',label);labelCell.scope='row';tr.appendChild(labelCell);
       values.forEach((v,i)=>{
-        const td=row.insertCell();td.textContent=v;
-        if(key==='after'&&v!==frame.before[i])td.className='changed';
-        td.setAttribute('aria-label',label+' parent['+i+'] = '+v);
+        const td=tr.insertCell();
+        if(roots&&roots[i]!==i){
+          td.textContent='·';td.setAttribute('aria-label','城市 '+i+' 已不是根');
+        } else {
+          td.textContent=v;
+          if(prior&&v!==prior[i])td.className='diff';
+          td.setAttribute('aria-label',label+'，城市 '+i+'，值 '+v);
+        }
       });
     }
   }
-  function showDecisions(frame) {
-    const paths=byId('paths'), changes=byId('writes');
-    paths.replaceChildren();changes.replaceChildren();
-    if(!step){
-      byId('result').textContent='每座城市单独成组，所以初始省份数是 6。';
-      const intro=make('p','parent[x] 记录城市 x 的父节点。顺着父节点向上找，遇到 parent[x] = x 就到了根。根是这一组的代表。','intro-note');
-      const first=make('p','第一条道路连接城市 0 和 4。点击「下一步」，看这两组如何合并。','intro-note');
-      paths.append(intro,first);
-    }else{
-      const [ra,rb]=frame.roots;
-      byId('result').textContent=frame.phase==='merge'
-        ? '两个根分别是 '+ra+' 和 '+rb+'，合并两组，省份数 '+frame.countBefore+' → '+frame.count+'。'
-        : '两个端点的根都是 '+ra+'，已经同组，省份数保持 '+frame.count+'。';
-      frame.paths.forEach((p,i)=>{
-        const line=make('p','','traceline');
-        line.append(make('code','find('+p[0]+')'),make('b',p.join(' → ')),make('small',p.length===1?'自身是根':'返回根 '+frame.roots[i]));
-        paths.appendChild(line);
-      });
-      frame.writes.forEach(w=>{
-        const li=make('li','');li.append(make('span',w.kind==='merge'?'合并':'压缩','tag'),make('code','parent['+w.node+']：'+w.from+' → '+w.to));
-        changes.appendChild(li);
-      });
-      if(!frame.writes.length)changes.appendChild(make('li','父指针均保持原值。'));
+
+  function bindDemo(mode) {
+    const section=document.getElementById(mode);
+    const role=name=>section.querySelector('[data-role="'+name+'"]');
+    const control=name=>section.querySelector('[data-control="'+name+'"]');
+    const trace=ROAD.trace[mode], last=trace.length-1;
+    const draw=createForest(role('forest'));
+    let step=0;
+    role('source').textContent=ROAD.python(mode);
+    function display(next) {
+      const previous=step;
+      step=Math.max(0,Math.min(last,next));
+      const f=trace[step], d=f.unionDecision;
+      draw(f,trace[previous],step!==previous&&Math.abs(step-previous)===1);
+      const ends=step?ROAD.edges[step-1]:[];
+      role('title').textContent=step?'道路 '+ends[0]+' ↔ '+ends[1]:'初始状态';
+      role('counter').textContent=step+' / '+last;
+      control('prev').disabled=control('reset').disabled=step===0;
+      control('next').disabled=step===last;
+      const counts=make('output',String(f.count));counts.dataset.role='count';
+      const transition=step&&f.count!==f.countBefore?f.countBefore+' → ':'';
+      const result=!step?'每座城市各自成组。':d.same?'两个端点的根相同，原来的分组保持不变。':'两个端点的根不同，两组合并。';
+      role('outcome').replaceChildren(document.createTextNode(result+' 省份数 '+transition),counts);
+      const paths=role('paths'),writes=role('writes');
+      paths.replaceChildren(); writes.replaceChildren();
+      if(step) {
+        for(const path of f.paths) {
+          const item=make('span');
+          item.append(make('code','find('+path[0]+')'),'　'+path.join(' → ')+'（根 '+path[path.length-1]+'）');
+          paths.appendChild(item);
+        }
+        for(const w of f.writes){
+          const li=make('li');
+          li.append(make('b',w.kind==='merge'?'合并':'压缩'),make('code','parent['+w.node+']　'+w.from+' → '+w.to));
+          if(mode==='optimized'&&w.kind==='merge') {
+            li.append(document.createTextNode(d.tie?'　两根同秩，保留根 '+d.winner+'。':'　根 '+d.loser+' 的秩为 '+f.rankBefore[d.loser]+'，低于根 '+d.winner+' 的秩 '+f.rankBefore[d.winner]+'。'));
+          }
+          writes.appendChild(li);
+        }
+        for(const w of f.rankWrites) {
+          const li=make('li');li.append(make('b','更新秩'),make('code','rank['+w.node+']　'+w.from+' → '+w.to));writes.appendChild(li);
+        }
+      }
+      table(role('parents'),true,[
+        {id:'before',label:'parent · 前',values:f.before},
+        {id:'after',label:'parent · 后',values:f.parent,prior:f.before}
+      ]);
+      if(mode==='optimized') table(role('ranks'),false,[
+        {id:'after',label:'根的秩 rank',values:f.rank,prior:f.rankBefore,roots:f.parent}
+      ]);
+      role('groups').textContent=step===last?'最终分组　'+f.groups.map(g=>'{'+g.join(', ')+'}').join('　'):'';
     }
-    const groups=byId('groups');groups.replaceChildren(make('b',step===last?'最终分组　':'当前分组　'),document.createTextNode(frame.groups.map(group=>'{'+group.join(', ' )+'}').join('　')));
+    control('prev').onclick=()=>display(step-1);
+    control('next').onclick=()=>display(step+1);
+    control('reset').onclick=()=>display(0);
+    display(0);
   }
-  function render(animated) {
-    const trace=ROAD.trace[mode], f=trace[step], endpoints=step?ROAD.edges[step-1]:[];
-    const changedMode=lastRenderedMode!==mode;
-    forest(f,trace[Math.max(step-1,0)],animated&&!changedMode);roadMap(step);
-    byId('count').textContent=f.count;byId('hops').textContent=f.hops;
-    byId('step-counter').textContent='已处理 '+step+' / '+last+' 条道路';
-    byId('step-title').textContent=step?'第 '+step+' 步 · 连接城市 '+endpoints.join(' 与 '):'初始状态';
-    byId('prev').disabled=byId('reset').disabled=step===0;byId('next').disabled=step===last;
-    document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    roadButtons.forEach((b,i)=>{if(i+1===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('past',i+1<step);});
-    byId('matrix').querySelectorAll('.current').forEach(td=>td.classList.remove('current'));
-    if(step)matrixBody.rows[endpoints[0]].cells[endpoints[1]+1].classList.add('current');
-    showDecisions(f);showParents(f);
-    if(changedMode){
-      byId('code-mode').textContent=mode==='basic'?'基础版 · 找根后把第二个根挂到第一个根下。':'路径压缩版 · 每次找根后，将沿途节点直接连到根。';
-      byId('source').textContent=ROAD.python(mode);
-      lastRenderedMode=mode;
-    }
-  }
-  function change(nextMode,nextStep){
-    const animate=nextMode===mode&&Math.abs(nextStep-step)===1;
-    mode=nextMode;step=Math.min(last,Math.max(0,nextStep));render(animate);
-  }
-  byId('prev').onclick=()=>change(mode,step-1);byId('next').onclick=()=>change(mode,step+1);
-  byId('reset').onclick=()=>change(mode,0);
-  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>change(b.dataset.mode,step));
-  byId('peek').onclick=()=>{change('compressed',4);byId('demo').scrollIntoView({block:'start'});};
-  document.addEventListener('keydown',e=>{
-    if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!byId('demo').contains(e.target))return;
-    if(e.key==='ArrowLeft'&&step>0){e.preventDefault();change(mode,step-1);}
-    if(e.key==='ArrowRight'&&step<last){e.preventDefault();change(mode,step+1);}
-  });
-  for(const [key,label] of [['basic','基础版'],['compressed','路径压缩版']]){
-    const frame=ROAD.trace[key][last], path=frame.paths[1], tr=byId('costs').insertRow();
+  bindDemo('basic');bindDemo('optimized');
+
+  const costs=document.getElementById('costs');
+  for(const [key,label] of [['basic','基础版'],['compressed','仅路径压缩'],['ranked','仅按秩合并'],['optimized','两种优化一起用']]) {
+    const frames=ROAD.trace[key],last=frames[frames.length-1],tr=costs.insertRow();
     const th=make('th',label);th.scope='row';tr.appendChild(th);
-    for(const value of [path.join(' → '),(path.length-1)+' 次',frame.totalHops+' 次'])tr.insertCell().textContent=value;
+    for(const v of [last.totalHops-last.hops,last.hops,last.totalHops])tr.insertCell().textContent=v;
+    tr.lastElementChild.className='total';
   }
-  render(false);
 })();
 
 </script>
