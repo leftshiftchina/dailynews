@@ -29,7 +29,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 @media(max-width:640px){.set-figure{grid-template-columns:1fr;justify-items:center;gap:9px;padding:13px 10px;margin:18px 0}.set-stage{justify-items:center;gap:3px}.set-before{gap:12px}.set-stage-title{font-size:.74rem}.set-box{gap:4px;padding:6px 12px}.set-op{display:flex;align-items:center;justify-content:center;gap:9px}.set-arrow{order:-1;width:19px;transform:rotate(90deg)}.set-read{font-size:.78rem}}
 </style></head>
 <body>
-<header class="mast"><div class="wrap bar"><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="文章目录"><a href="#basic">基础演示</a><a href="#optimizations">两种优化</a><a href="#practice">题单</a></nav></div></header>
+<header class="mast"><div class="wrap bar"><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="文章目录"><a href="#basic">解题思路</a><a href="#optimizations">两种优化</a><a href="#practice">题单</a></nav></div></header>
 <main class="wrap">
 <section id="intro"><h1>并查集 <small lang="en">Union-Find</small></h1>
 <p class="lead"><strong>并查集是一种维护不相交集合的数据结构。</strong>每个元素只属于一个集合，多个集合可以随着新关系的加入而合并。</p>
@@ -46,13 +46,19 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <dl class="functions"><div><dt><code>union(x, y)</code></dt><dd>把 x 和 y 各自所在的集合合并成一个集合。</dd></div><div><dt><code>find(x)</code></dt><dd>查找 x 属于哪个集合，返回该集合的标识。</dd></div></dl>
 </section>
 <section id="problem"><div class="problem-header"><h2>例题：省份数量</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 ↗</a></div>
-<p>有 6 座城市，编号为 0～5。下面五对城市之间各有一条双向道路：</p>
+<p>有 6 座城市，编号为 0～5。下面几对城市两两之间各有一条双向道路：</p>
 <p class="road-pairs"><span>0 ↔ 4</span>、<span>1 ↔ 3</span>、<span>1 ↔ 4</span>、<span>2 ↔ 4</span>、<span>3 ↔ 4</span>。</p>
 <p>直接相连或能经其他城市中转到达的城市，归为同一个省。孤立的城市自己算一个省。<strong>这 6 座城市一共构成几个省？</strong></p>
 <figure class="sample">
 <svg viewBox="0 0 470 145" role="img" aria-label="城市道路示例。0 连 4，1 连 3 和 4，2 连 4，3 连 4。5 没有道路。"><g stroke="#6b8d75" stroke-width="2.6" fill="none"><path d="M55 36 170 74 282 36 282 112 170 74 55 112"/></g><g stroke="#678d74" fill="#eaf2e6" stroke-width="1.7"><circle cx="55" cy="36" r="16"/><circle cx="55" cy="112" r="16"/><circle cx="170" cy="74" r="16"/><circle cx="282" cy="36" r="16"/><circle cx="282" cy="112" r="16"/><circle cx="418" cy="74" r="16" fill="#fffefa"/></g><g fill="#203b32" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="16"><text x="55" y="36">0</text><text x="55" y="112">2</text><text x="170" y="74">4</text><text x="282" y="36">1</text><text x="282" y="112">3</text><text x="418" y="74">5</text></g></svg>
 <figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure></section>
-<section id="basic"><h2>基础版并查集</h2><p>用数组 <code>parent</code> 存每个节点的父节点。查找时沿父指针向上走，遇到 <code>parent[x] == x</code> 的节点就到了根，根就是这组的代表。</p><p>依次处理上面的五条道路。基础版固定把第二个根挂到第一个根下。每成功合并一次，省份数就减 1。</p><div class="walk"><div class="walk-top"><div><span class="sr-only" data-role="title">初始状态</span><code class="walk-title" data-role="call">初始化</code><small data-role="counter" aria-live="polite">0 / 5</small></div>
+<section id="basic"><h2>解题思路</h2>
+<p>先让每座城市各自构成一个集合。依次处理每对相连的城市，把它们所在的集合合并。所有道路都处理完后，能互相到达的城市就归到了同一个集合。<strong>剩下几个集合，就有几个省。</strong></p>
+<dl class="functions">
+<div><dt><code>parent[i]</code></dt><dd>记录城市 <code>i</code> 的父节点编号，初始时指向自己。第一步合并城市 0 和 4 后，<code>parent[4] = 0</code>，表示 4 指向 0。</dd></div>
+<div><dt><code>count</code></dt><dd>记录当前的集合数，初始为 6。每合并两个不同的集合就减 1。</dd></div>
+</dl>
+<div class="walk"><div class="walk-top"><div><span class="sr-only" data-role="title">初始状态</span><code class="walk-title" data-role="call">初始化</code><small data-role="counter" aria-live="polite">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="find-calls" data-role="calls" aria-label="两次查找的返回值"></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
