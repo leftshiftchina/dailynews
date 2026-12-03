@@ -1,152 +1,100 @@
 <!doctype html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#f6f5ef">
-<title>并查集 · 图解 LeetCode 547</title>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f6ef"><title>并查集 · 五步图解 LeetCode 547 省份数量</title>
 <style>
-:root {
- --paper:#f7f6ef; --white:#fffefa; --ink:#19352f; --muted:#536760;
- --green:#246b54; --orange:#a74722; --line:#d2d9cc; --greenwash:#e4eee4; --peach:#faeadb;
- --mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;
- --serif:"STSong","Songti SC","Noto Serif CJK SC","Source Han Serif SC",serif;
- font:16px/1.6 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;
- color:var(--ink); background:var(--paper); font-synthesis:none;
-}
-*{box-sizing:border-box}body{margin:0}button,summary,a,input,select{touch-action:manipulation}
-button,select{font:inherit;color:inherit}button,summary,select{cursor:pointer}button:focus-visible,a:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #e39450;outline-offset:3px}button:disabled{opacity:.43;cursor:default}
-a{color:var(--green)}button{border:0;background:none}button svg,a svg,.brand svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
-code{font-family:var(--mono);font-size:.94em}.outer{max-width:1160px;padding:0 30px;margin:auto}
-header{border-bottom:1px solid var(--line)}.topbar{height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px}
-.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:700;font-size:.94rem;letter-spacing:.04em}
-.brand svg{width:32px;height:30px;color:var(--green)}nav{display:flex;gap:25px}nav a{text-decoration:none;color:var(--muted);font-size:.84rem}nav a:hover{text-decoration:underline}
-.hero{display:flex;align-items:flex-end;justify-content:space-between;gap:26px;padding:28px 0 23px}
-h1,h2,h3,p{margin:0}h1{font-family:var(--serif);font-size:clamp(38px,5vw,60px);line-height:1.3;letter-spacing:.025em;font-weight:750}
-h1 small{font:italic 400 clamp(22px,3.5vw,42px)/1 Georgia,serif;letter-spacing:-.045em;color:var(--green);display:inline-block;margin-left:12px}
-.hero p{color:var(--muted);margin-top:6px;font-size:.91rem}.hero p code{font-weight:700;color:var(--ink)}.lc-link{color:var(--green);font:600 .82rem var(--mono);text-decoration:none;white-space:nowrap;padding-bottom:6px}.lc-link:hover{text-decoration:underline}
-.lab{background:var(--white);border:1px solid #c6cfc3;border-radius:16px;overflow:hidden;box-shadow:0 4px 0 #eaece2}
-.labhead{padding:17px 22px;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.labhead h2{font-size:1.1rem;line-height:1.35}.labhead .problem{font-size:.8rem;color:var(--muted);margin-top:3px}
-.modebar{display:flex;align-items:center;background:#eff1e9;border:1px solid var(--line);border-radius:9px;padding:3px;gap:3px}
-.modebar button{padding:5px 12px;line-height:1.45;font-size:.81rem;border-radius:6px;color:var(--muted);white-space:nowrap}.modebar button[aria-pressed=true]{background:var(--ink);color:white}.modebar button:hover:not([aria-pressed=true]){background:#e2e8dc}
-.roadbar{display:flex;align-items:center;gap:12px;padding:9px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.roadbar .label{font-size:.77rem;color:var(--muted)}.roadlinks{display:flex;gap:5px;flex-wrap:wrap}.roadlinks button{font:600 .79rem var(--mono);border:1px solid transparent;border-radius:5px;padding:6px 8px;line-height:1.2;color:#59665c}
-.roadlinks button.active{background:var(--peach);border-color:#d5a381;color:#8f3b18}.roadlinks button.done:not(.active){background:var(--greenwash);color:var(--green)}.roadlinks button:hover{border-color:var(--line)}
-.matrixbox{margin-left:auto}.matrixbox summary,.codebox summary,.codefile summary{list-style:none}.matrixbox summary::-webkit-details-marker,.codebox summary::-webkit-details-marker,.codefile summary::-webkit-details-marker{display:none}
-.matrixbox summary{font-size:.78rem;color:var(--green);display:flex;align-items:center;gap:6px}.matrixbox summary:after,.codefile summary:after{content:'＋';font-weight:600}.matrixbox[open] summary:after,.codefile[open] summary:after{content:'−'}
-.matrixbox[open]{width:100%;margin:3px 0}.matrix-panel{display:flex;gap:22px;align-items:center;margin:9px 0 4px;max-width:630px}.matrix-panel table{border-collapse:collapse;font:13px/1.2 var(--mono);text-align:center}.matrix-panel th,.matrix-panel td{min-width:27px;padding:3px}.matrix-panel th{color:var(--muted)}.matrix-panel td{color:#687870}.matrix-panel .edge{background:var(--greenwash);color:var(--green);font-weight:bold}.matrix-panel .selected{background:var(--peach);color:var(--orange);outline:1px solid #cb8659;outline-offset:-1px}.matrix-panel p{font-size:.82rem;color:var(--muted)}
-.workbench{display:grid;grid-template-columns:minmax(0,1.52fr) minmax(0,1fr)}
-.stage,.codebox{min-width:0}.stage{border-right:1px solid var(--line)}.canvas{position:relative;background-color:#fbfcf6;background-image:radial-gradient(#ccd7c4 .85px,transparent .95px);background-size:15px 15px}
-.canvashead{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 19px 0}.canvashead h3{font-size:.85rem;font-weight:650}.readout{font:600 .76rem var(--mono);color:var(--muted);display:flex;gap:12px}.readout strong{color:var(--green);font-size:.96rem}
-#forest{width:100%;height:clamp(170px,16vw,215px);display:block}.key{display:flex;justify-content:center;align-items:center;gap:15px;padding:0 10px 9px;font-size:.68rem;color:var(--muted)}.key span{display:inline-flex;align-items:center;gap:4px}.dot{width:8px;height:8px;border-radius:50%;display:inline-block}.dot.g{background:var(--green)}.dot.o{background:var(--orange)}
-.array-wrap{padding:10px 17px 8px;border-top:1px solid var(--line)}
-.caption{margin:2px 16px 12px;border-left:3px solid #c47547;background:#f8f0e4;padding:9px 12px;border-radius:0 6px 6px 0}
-.caption b{font-size:.89rem;line-height:1.4}.caption p{font-size:.8rem;color:#574c3f;margin-top:2px}.mobileline{display:none}.vars{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px}.vars:empty{display:none}.vars span{font:500 .76rem/1.3 var(--mono);color:#49574d;border:1px solid #d7cdb9;border-radius:4px;padding:2px 5px}
-.transport{padding:10px 16px;background:#f4f6ee;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:7px}
-.transport button{border:1px solid #bfcbbb;border-radius:7px;background:var(--white);font-size:.78rem;min-height:34px;padding:4px 9px;display:inline-flex;align-items:center;justify-content:center;gap:4px}
-.transport .next{background:var(--green);color:white;border-color:var(--green)}.transport .play{color:var(--green);border-color:transparent;background:transparent}.transport .reset{padding:4px 6px}.transport .left,.transport .right{display:flex;align-items:center;gap:5px}.transport .speed{font:.73rem var(--mono);color:var(--muted);background:transparent;border:0;max-width:58px}.transport svg{width:15px;height:15px}
-.position{padding:0 16px 10px;background:#f4f6ee;display:flex;gap:11px;align-items:center;font:11px var(--mono);color:var(--muted)}.position input{flex:1;min-width:20px;accent-color:var(--green);height:13px;cursor:pointer}
-.codebox{background:#f9faf4}.codebox summary{display:flex;justify-content:space-between;align-items:center;padding:13px 16px;border-bottom:1px solid var(--line);font-size:.86rem;font-weight:650}
-.codebox .language{font:12px var(--mono);color:var(--green)}.lines{padding:7px 0 12px;max-height:425px;overflow:auto;scrollbar-width:thin;scrollbar-color:#c9d1c4 transparent}
-.ln{display:flex;align-items:baseline;font:clamp(10px,1.08vw,13px)/1.72 var(--mono);padding:1px 9px 1px 0;border-left:3px solid transparent;min-height:19px;color:#2f4a41;white-space:pre}
-.ln .n{min-width:30px;text-align:right;margin-right:11px;font-size:.85em;color:#8b978b;user-select:none}.ln .t{white-space:pre}.ln.hi{background:#f6e5d1;border-left-color:var(--orange);color:#583722}.kw{color:#864b6b}.fn{color:#23634f;font-weight:600}.num{color:#865527}
-.codefile{margin-top:18px;border-bottom:1px solid var(--line);padding:0 1px 13px}.codefile summary{display:flex;align-items:center;justify-content:space-between;width:max-content;max-width:100%;gap:18px;color:var(--green);font-size:.88rem;font-weight:650}.codefile p{font-size:.8rem;color:var(--muted);margin:12px 0 5px}.codefile pre{overflow-x:auto;background:#eff2e9;color:var(--ink);font:13px/1.6 var(--mono);padding:14px;border-radius:9px;max-height:440px}
-#demo,#compare,#practice{scroll-margin-top:12px}.mobile-only{display:none}footer{border-top:1px solid var(--line);padding:18px 0 25px;margin-top:24px;font-size:.76rem;color:var(--muted)}
-@media(max-width:820px){.outer{padding:0 18px}.workbench{grid-template-columns:minmax(0,1.28fr) minmax(0,1fr)}.ln .n{min-width:20px;margin-right:5px}.labhead{padding:14px}.roadbar{padding:8px 14px}.transport{padding:8px}.transport button{padding:4px 7px}.hero{padding:22px 0 16px}}
-@media(max-width:680px){.outer{padding:0 12px}.topbar{height:45px}.brand{font-size:.83rem;gap:6px}.brand svg{height:22px;width:25px}nav{gap:13px}nav a{font-size:.73rem}.hero{padding:16px 2px 13px;display:block}.hero h1{font-size:35px}.hero h1 small{font-size:26px;margin-left:6px}.hero p{font-size:.77rem;line-height:1.6}.hero .lc-link{display:none}.lab{border-radius:11px}.labhead{gap:9px;padding:10px 11px}.labhead h2{font-size:1rem}.labhead .problem{font-size:.73rem}.modebar{padding:2px;gap:0}.modebar button{font-size:.73rem;padding:5px 8px}.roadbar{padding:6px 10px;gap:4px 7px}.roadbar .label{display:none}.roadlinks{gap:1px}.roadlinks button{padding:5px 6px;font-size:.72rem}.matrixbox summary{font-size:.7rem;gap:2px}.matrix-panel{gap:8px}.matrix-panel th,.matrix-panel td{min-width:20px}.matrix-panel p{font-size:.72rem}.workbench{display:block}.stage{border-right:0}.canvashead{padding:8px 10px 0}.canvashead h3{font-size:.8rem}#forest{height:155px}.key{font-size:.62rem;gap:9px;padding-bottom:4px}.array-wrap{padding:6px 9px}.caption{margin:1px 9px 8px;padding:6px 9px}.caption b{font-size:.82rem}.caption p{font-size:.75rem}.mobileline{display:block;font:10.5px/1.5 var(--mono);margin-top:3px;color:#69462d;overflow-wrap:anywhere}.vars{gap:3px;margin-top:3px}.vars span{font-size:.66rem}.transport .left,.transport .right{gap:3px}.transport{padding:7px 8px;flex-wrap:nowrap}.transport button{font-size:.73rem;min-height:33px}.transport .reset{padding:4px}.position{padding:0 10px 6px}.codebox{border-top:1px solid var(--line)}.codebox summary{padding:9px 12px;font-size:.8rem}.codebox:not([open]) summary{border:0}.ln{font-size:12px;line-height:1.6}.codefile{margin-top:13px}.mobile-only{display:inline}.matrixbox[open]{margin:2px 0}.matrixbox summary:after{font-size:.75rem}.codebox .language:after{content:' ＋'}.codebox[open] .language:after{content:' −'}}
-@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+:root{--ink:#19352f;--green:#226b53;--muted:#53685e;--line:#ced7cb;--paper:#f7f6ef;--sheet:#fffef9;--tint:#e9f0e6;--orange:#9d461d;--peach:#f9e9d6;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC",STSong,"Noto Serif CJK SC",serif;color:var(--ink);background:var(--paper);font:16px/1.65 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif}
+*{box-sizing:border-box}body,h1,h2,h3,h4,p,figure,ul{margin:0}a{color:var(--green);text-underline-offset:3px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button{border:0;background:transparent}a:focus-visible,button:focus-visible,summary:focus-visible{outline:3px solid #b05a30;outline-offset:3px}button:disabled{opacity:.42;cursor:default}code,.mono{font-family:var(--mono)}code{font-size:.92em}svg{display:block}h1,h2,h3{line-height:1.35}h2{font-size:clamp(20px,2.3vw,29px)}.outer{max-width:1160px;margin:auto;padding:0 30px}.sitehead{border-bottom:1px solid var(--line)}.headerbar{min-height:53px;display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-weight:700;text-decoration:none;display:flex;align-items:center;gap:8px}.brand svg{width:26px;height:24px}.headerbar nav{display:flex;gap:21px}.headerbar nav a{font-size:.82rem;color:var(--muted);text-decoration:none}.headerbar nav a:hover{text-decoration:underline}
+.intro{display:grid;grid-template-columns:1fr 1.02fr;gap:clamp(24px,4.6vw,70px);padding:29px 0 25px;align-items:start}
+h1{font:720 clamp(37px,5vw,57px)/1.24 var(--serif);letter-spacing:.025em;margin-bottom:12px}.lead p,.problem p{font-size:.9rem;line-height:1.7}.lead .example{color:var(--muted);margin-top:6px}.ops{display:grid;gap:5px;margin-top:13px;border-top:1px solid var(--line);padding-top:9px}.ops p{display:grid;grid-template-columns:112px 1fr;gap:10px;align-items:baseline;font-size:.81rem}.ops code{color:var(--green);font-weight:700;font-size:.95em}.problem{border-left:3px solid #94b49a;padding-left:19px}.problem header{display:flex;justify-content:space-between;align-items:baseline;gap:10px}.problem h2{font-size:1.08rem}.problem header a{font-size:.76rem;white-space:nowrap}.problem p{font-size:.84rem;margin-top:4px}.problem details{font-size:.8rem;color:var(--muted)}summary{list-style:none;font-weight:600;color:var(--green)}summary::-webkit-details-marker{display:none}summary:after{content:' ＋'}details[open]>summary:after{content:' −'}
+.map-frame{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px;align-items:center;margin:6px 0 5px;background:#f1f3e9;border-radius:8px;padding:3px 11px}.map-frame figcaption{display:grid;gap:2px;font-size:.64rem;color:var(--muted)}.map-frame figcaption strong{font-size:.72rem;margin-bottom:1px;color:var(--ink)}.map-frame figcaption i{display:inline-block;width:17px;vertical-align:middle;margin-right:5px;border-top:2px solid #52786a}.map-frame i.current{border-color:var(--orange)}.map-frame i.future{border-top:2px dashed #879789}#roadmap{width:100%;height:106px}.matrix-panel{display:flex;gap:12px;align-items:center;margin:8px 0}.matrix-panel table{border-collapse:collapse;font:12px var(--mono);text-align:center}.matrix-panel td,.matrix-panel th{padding:3px 5px}.matrix-panel .road{background:#deeadc;color:var(--green);font-weight:700}.matrix-panel .current{background:var(--peach);color:var(--orange)}.matrix-panel p{font-size:.75rem}
+#demo,#compare,#practice{scroll-margin-top:12px}.lab{border:1px solid #bdccbe;border-radius:14px;background:var(--sheet);overflow:hidden;box-shadow:0 3px 0 #e6e9dd}.labtop{padding:15px 20px 12px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}.labtop h2{font-size:1.18rem}.labtop p{font-size:.79rem;color:var(--muted);margin-top:4px}.modes{padding:3px;background:#eef1e8;display:inline-flex;border:1px solid var(--line);border-radius:8px;gap:2px}.modes button{font-size:.8rem;padding:5px 10px;border-radius:5px}.modes button[aria-pressed=true]{background:var(--ink);color:#fff}
+.bar{border-top:1px solid var(--line);border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:9px 15px;flex-wrap:wrap;padding:9px 20px;background:#f4f6ee}.steps{display:flex;gap:5px;flex-wrap:wrap}.steps button{border-radius:5px;border:1px solid #c8d1c6;background:#fffef9;padding:3px 8px;font:600 .79rem/1.55 var(--mono);white-space:nowrap}
+.steps button[aria-current=step]{color:var(--orange);border-color:#c47b52;background:var(--peach)}.steps button.past:not([aria-current]){background:var(--tint);color:var(--green)}.transport{display:flex;gap:6px;align-items:center}.transport button{border:1px solid #b5c4b7;border-radius:6px;background:var(--sheet);padding:4px 9px;font-size:.76rem;min-height:32px}.transport #next{background:var(--green);color:white;border-color:var(--green)}.transport #reset{background:transparent;border-color:transparent;color:var(--muted);padding-inline:4px}
+.progressline{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 20px 5px}.progressline h3{font-size:1.05rem}.stepmeta{font-size:.74rem;color:var(--muted);font-variant-numeric:tabular-nums}
+.board{display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:5px 20px 17px}
+.forestbox{min-width:0}.canvas{border:1px solid var(--line);border-radius:9px;background-color:#fafbf4;background-image:radial-gradient(#c9d4c4 .8px,transparent .9px);background-size:14px 14px}
+.canvas h3{padding:9px 12px 0;font-size:.82rem}.canvas small{font-weight:400;font-size:.68rem;color:var(--muted);margin-left:4px}
+#forest{width:100%;height:183px}.legend{display:flex;justify-content:center;gap:14px;color:var(--muted);font-size:.66rem;padding:0 7px 7px;flex-wrap:wrap}.legend i{width:8px;height:8px;display:inline-block;vertical-align:0;border-radius:50%;background:#24795c;margin-right:4px}.legend .outline{background:transparent;border:1.8px solid #b3542c}.legend .relink{background:#b3542c;width:13px;height:2px;vertical-align:3px;border-radius:0}
+.stats{display:flex;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:7px 12px;background:#eff3e8;border-radius:0 0 9px 9px;font-size:.78rem}.stats strong{font:700 1.08rem var(--mono);margin-left:5px;color:var(--green)}.stats span:last-child strong{font-size:.97rem}
+.ledger{min-width:0}.conclusion{background:#f5efdf;border-left:3px solid #c57e4e;padding:8px 11px;border-radius:0 5px 5px 0;font-size:.84rem;font-weight:550}.tracelines{margin-top:8px}.traceline{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap;padding:1px 0;font-size:.8rem}.traceline code{color:var(--green);min-width:7ch}.traceline b{font-family:var(--mono);font-size:.93em}.traceline small{color:var(--muted);font-size:.9em}.changes{padding:4px 0 0;list-style:none}.changes li{font-size:.77rem;margin-top:2px;line-height:1.55}.changes .tag{color:var(--orange);font-weight:650;margin-right:6px}.groups{margin-top:5px;font-size:.75rem;color:var(--muted);overflow-wrap:anywhere}.groups b{color:var(--ink)}
+.intro-note{font-size:.8rem;color:var(--muted);margin-bottom:4px}.table-title{font-size:.75rem;font-weight:650;margin-top:7px}.parent-table{border-collapse:separate;border-spacing:3px 2px;width:100%;font:600 .81rem/1.3 var(--mono);table-layout:fixed}.parent-table th{text-align:center;font-weight:400;color:var(--muted);font-size:.81em}.parent-table th:first-child{width:49px;text-align:left;font-family:inherit;white-space:nowrap}.parent-table td{text-align:center;border:1px solid #d7ded2;border-radius:4px;padding:3px 0;background:#f4f6ee}.parent-table .changed{background:#f6ddc8;color:#893e20;border-color:#c4845f}.parent-table tr[data-row=before] td{background:transparent;color:var(--muted)}
+#code-ref{margin-top:14px;border-bottom:1px solid var(--line);padding:0 0 14px}#code-ref summary{display:inline-block;font-size:.87rem}#code-ref p{font-size:.77rem;color:var(--muted);margin:6px 0}pre{background:#eef2e8;padding:12px 14px;overflow:auto;border-radius:7px;max-height:450px;font:13px/1.55 var(--mono);tab-size:4}
+.compare{margin:30px 0 0}.compare h2{margin-bottom:7px}.compare>p{font-size:.86rem;color:var(--muted);max-width:880px}.compare-table{border-collapse:collapse;text-align:left;width:100%;margin:9px 0;font-size:.84rem}.compare-table td,.compare-table th{border-bottom:1px solid var(--line);padding:7px 10px 7px 0}.compare-table thead th{font-size:.74rem;color:var(--muted);font-weight:500}.compare-table td:nth-last-child(-n+2){font-family:var(--mono);font-weight:650}.peek{font-size:.79rem;color:var(--green);text-decoration:underline;text-underline-offset:3px;margin-top:5px;padding:4px 0}
+footer{border-top:1px solid var(--line);padding:13px 0 22px;margin-top:23px;font-size:.76rem}
+@media(max-width:800px){.outer{padding:0 18px}.intro{gap:18px}.labtop,.bar{padding-inline:14px}.progressline,.board{padding-inline:14px}.board{gap:12px}}
+@media(max-width:680px){.outer{padding:0 12px}.headerbar{min-height:43px}.brand{font-size:.84rem}.headerbar nav{gap:13px}.headerbar nav a{font-size:.72rem}.intro{display:block;padding:15px 0}.lead p{font-size:.84rem}.lead .example{margin-top:4px}.ops{margin:7px 0 14px;padding-top:6px;gap:3px}.ops p{font-size:.77rem;grid-template-columns:100px 1fr;gap:4px}h1{font-size:35px;margin-bottom:6px}.problem{padding:9px 11px;background:#f0f2e8;border-radius:0 7px 7px 0}.problem h2{font-size:1rem}.problem p{font-size:.78rem}.map-frame{margin:4px 0;padding:0 2px}.map-frame figcaption{font-size:.62rem}#roadmap{height:98px}.matrix-panel th,.matrix-panel td{padding:2px 3px}.labtop{padding:10px;gap:6px}.labtop h2{font-size:1.03rem}.labtop p{font-size:.75rem}.modes{padding:2px}.modes button{font-size:.75rem;padding:4px 8px}.bar{padding:6px 10px;gap:5px;align-items:center}.steps{gap:3px}.steps button{font-size:.74rem;padding:3px 6px}.transport{gap:3px}.transport button{font-size:.72rem;min-height:29px;padding:3px 6px}.progressline{padding:9px 10px 3px}.progressline h3{font-size:.94rem}.stepmeta{font-size:.68rem}.board{display:flex;flex-direction:column;gap:8px;padding:3px 10px 10px}#forest{height:160px}.legend{font-size:.61rem;padding-bottom:4px}.canvas h3{padding:6px 9px 0}.stats{padding:4px 9px}.conclusion{padding:6px 8px}.table-title{margin-top:5px}.tracelines{margin-top:5px}.compare-table{font-size:.76rem}.compare-table td,.compare-table th{padding-right:5px}.compare{margin-top:22px}.compare>p{font-size:.8rem}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 </style>
-<style>
-#forest{height:clamp(220px,17vw,248px)}#compare{margin-top:36px}.concepts{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:8px 0 16px}.concepts p{font-size:.84rem;color:var(--muted);padding-left:12px;border-left:2px solid #a4bba7}.concepts b{display:block;color:var(--ink);margin-bottom:2px}
-@media(max-width:680px){#forest{height:183px}#compare{margin-top:26px}.concepts{grid-template-columns:1fr;gap:8px}}
-</style></head>
-<body>
-<header><div class="outer topbar"><a class="brand" href="#top" aria-label="算法手记，返回顶部"><svg viewBox="0 0 32 28" aria-hidden="true"><path d="m7 20 9-13 9 13M16 7v14"/><circle cx="16" cy="6" r="3" fill="currentColor"/><circle cx="6" cy="21" r="3" fill="var(--paper)"/><circle cx="16" cy="22" r="3" fill="var(--paper)"/><circle cx="26" cy="21" r="3" fill="var(--paper)"/></svg>算法手记</a><nav aria-label="章节"><a href="#demo">推演</a><a href="#compare">对照</a><a href="#practice">练习</a></nav></div></header>
-<main class="outer" id="top">
-<section class="hero" aria-label="并查集简介"><div><h1>并查集 <small lang="en">Union-Find</small></h1><p>维护一组互不相交的集合。用 <code>find</code> 查代表，用 <code>union</code> 合并两个集合。</p></div><a class="lc-link" href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 ↗</a></section>
-<section class="lab" id="demo" aria-label="并查集交互推演"><div class="labhead"><div><h2>省份数量</h2><p class="problem">直接或间接相连的城市属于同一省份。处理完 5 条道路，还剩几个省份？</p></div><div class="modebar" role="group" aria-label="选择实现"><button data-mode="basic" aria-pressed="true">基础版</button><button data-mode="size" aria-pressed="false">按大小合并</button><button data-mode="full" aria-label="按大小合并和路径压缩" aria-pressed="false">合并＋压缩</button></div></div>
-<div class="roadbar"><span class="label">跳至道路</span><div class="roadlinks" id="roads" role="group" aria-label="跳至指定道路"></div><details class="matrixbox"><summary>输入矩阵</summary><div class="matrix-panel"><table id="matrix" aria-label="六座城市的连接矩阵"></table><p>从上到下读取上三角。绿色的 <code>1</code> 代表五条道路，主对角线的 <code>1</code> 表示城市自身。<br><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">查看原题 ↗</a></p></div></details></div>
-<div class="workbench"><div class="stage"><div class="canvas"><div class="canvashead"><h3>父指针森林</h3><div class="readout"><span>省份 <strong id="count">6</strong></span><span>累计跳数 <strong id="hops">0</strong></span></div></div><svg id="forest" aria-label="当前父指针森林" role="img"></svg><div class="key"><span><i class="dot g"></i>根节点</span><span><i class="dot o"></i>本步涉及</span><span>箭头由子指向父</span></div></div>
-<div class="array-wrap" id="arrays"></div><div class="caption" aria-live="polite" aria-atomic="true"><b id="frame-title"></b><p id="frame-note"></p><div id="mobile-line" class="mobileline"></div><div class="vars" id="vars"></div></div>
-<div class="transport"><div class="left"><button class="reset" id="reset" aria-label="回到初始状态" title="回到初始状态">↺</button><button id="prev" aria-label="上一步">← 上一步</button><button id="next" class="next">下一步 →</button></div><div class="right"><button class="play" id="play" aria-pressed="false">▷ 播放</button><select aria-label="播放速度" id="speed"><option value="2000">0.75×</option><option value="1500" selected>1×</option><option value="1000">1.5×</option><option value="600">2.5×</option></select></div></div>
-<label class="position"><span id="frame-num"></span><input id="seek" aria-label="推演进度" type="range" min="0" value="0" step="1"></label></div>
-<details id="codebox" class="codebox" open><summary>执行中的代码 <span class="language">Python</span></summary><div id="lines" class="lines" aria-label="代码行"></div></details></div>
-</section>
-<details class="codefile"><summary>查看可运行的 Python 题解</summary><p id="template-name"></p><pre><code id="template"></code></pre></details>
-<style>
-.uf-ref { color:var(--ink,#19352f); scroll-margin-top:24px; min-width:0; }
-.uf-ref + .uf-ref { margin-top:48px; }
-.uf-ref h2 { margin:0 0 8px; font-size:clamp(23px,3vw,32px); letter-spacing:-.035em; font-weight:730; line-height:1.25; }
-.uf-ref .uf-ref-intro { margin:0 0 18px; color:var(--muted,#5f7067); font-size:14px; line-height:1.65; }
-.uf-ref .cost-table { width:100%; border-collapse:collapse; table-layout:fixed; }
-.uf-ref .cost-table thead th { font-size:12px; font-weight:500; color:var(--muted,#5f7067); padding:0 0 9px; text-align:left; }
-.uf-ref .cost-table th:first-child { width:31%; }
-.uf-ref .cost-table th:last-child { width:20%; text-align:right; }
-.uf-ref .cost-table tbody tr { border-top:1px solid var(--line,#d5dbcf); }
-.uf-ref .cost-table tbody th, .uf-ref .cost-table td { text-align:left; padding:12px 0; vertical-align:middle; }
-.uf-ref .cost-table tbody th { font-size:14px; line-height:1.4; font-weight:630; }
-.uf-ref .cost-table .time-cost { display:block; color:var(--muted,#5f7067); font-family:var(--mono,monospace); font-size:11px; font-weight:400; padding-top:3px; }
-.uf-ref .cost-table .last-road { text-align:right; font:600 17px/1 var(--mono,monospace); font-variant-numeric:tabular-nums; }
-.uf-ref .hop-meter { display:grid; grid-template-columns:1fr 20px; align-items:center; gap:9px; min-width:0; }
-.uf-ref .hop-meter strong { text-align:right; font:650 17px/1 var(--mono,monospace); }
-.uf-ref .hop-track { height:10px; background:#e6e8de; border-radius:3px; overflow:hidden; }
-.uf-ref .hop-track i { height:100%; display:block; width:var(--length); background:var(--fill); border-radius:3px; }
-.uf-ref .ref-foot { color:var(--muted,#5f7067); font-size:13px; line-height:1.7; margin:9px 0 16px; }
-.uf-ref .jump-actions { display:flex; flex-wrap:wrap; gap:9px; }
-.uf-ref .jump-actions button { display:inline-flex; align-items:center; gap:8px; padding:7px 12px; border:1px solid var(--line,#d5dbcf); border-radius:6px; color:var(--green,#24795c); background:transparent; font:inherit; font-size:13px; font-weight:600; min-height:36px; cursor:pointer; }
-.uf-ref .jump-actions button:hover, .uf-ref .jump-actions button:focus-visible { border-color:var(--green,#24795c); background:#edf2e8; }
-.uf-ref .jump-actions svg { width:13px; height:13px; }
-.uf-ref .task-list { list-style:none; padding:0; margin:16px 0 0; border-top:1px solid var(--line,#d5dbcf); }
-.uf-ref .task-list li { margin:0; border-bottom:1px solid var(--line,#d5dbcf); }
-.uf-ref .task-list a { display:grid; grid-template-columns:48px minmax(0,1.1fr) minmax(0,2fr) 15px; gap:10px; align-items:center; text-decoration:none; color:inherit; padding:15px 3px; background:transparent; }
-.uf-ref .task-list a:focus-visible { outline:2px solid var(--green,#24795c); outline-offset:-2px; }
-.uf-ref .task-list a:hover .task-title { text-decoration:underline; text-underline-offset:3px; }
-.uf-ref .task-number { display:block; color:var(--green,#24795c); font:550 13px/1.45 var(--mono,monospace); }
-.uf-ref .task-title { color:var(--ink,#19352f); font-weight:650; font-size:15px; }
-.uf-ref .task-skill { color:var(--muted,#5f7067); font-size:13px; line-height:1.6; }
-.uf-ref .task-list svg { width:14px; height:14px; color:var(--green,#24795c); }
-@media(max-width:580px){
-    .uf-ref + .uf-ref { margin-top:34px; }
-    .uf-ref .cost-table th:first-child { width:38%; }
-    .uf-ref .cost-table th:last-child { width:24%; }
-    .uf-ref .hop-meter { gap:3px; grid-template-columns:1fr 15px; }
-    .uf-ref .cost-table tbody th { font-size:13px; }
-    .uf-ref .task-list a { grid-template-columns:39px 1fr 14px; gap:2px 7px; padding:11px 2px; }
-    .uf-ref .task-number { grid-row:1/3; align-self:start; padding-top:3px; }
-    .uf-ref .task-skill { grid-column:2; grid-row:2; }
-    .uf-ref .task-list svg { grid-column:3; grid-row:1/3; }
-}
-</style>
-<section class="uf-ref" id="compare" aria-labelledby="uf-compare-title">
-    <h2 id="uf-compare-title">优化省了几步？</h2>
-    <p class="uf-ref-intro">沿父指针向上走一次，记作 1 步。下表统计同一组输入中的查找步数。</p>
-    <table class="cost-table" aria-label="三种实现的查找步数与单次操作复杂度">
-        <thead><tr><th scope="col">实现 / 复杂度</th><th scope="col">五条道路合计</th><th scope="col">最后一条 (3, 4)</th></tr></thead>
-        <tbody>
-            <tr><th scope="row">基础版<span class="time-cost">最坏 O(n)</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:100%;--fill:#7a827d"></i></span><strong>8</strong></span></td><td class="last-road">5</td></tr>
-            <tr><th scope="row">只按大小合并<span class="time-cost">最坏 O(log n)</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:75%;--fill:#7e9c88"></i></span><strong>6</strong></span></td><td class="last-road">3</td></tr>
-            <tr><th scope="row">按大小 + 路径压缩<span class="time-cost">均摊 O(α(n))</span></th><td><span class="hop-meter"><span class="hop-track" aria-hidden="true"><i style="--length:62.5%;--fill:var(--green,#24795c)"></i></span><strong>5</strong></span></td><td class="last-road">2</td></tr>
-        </tbody>
-    </table>
-    <p class="ref-foot">三种实现都检查 15 个矩阵位置。第四条道路让树形发生变化，第五条道路才省下查找步数。</p>
-    <div class="concepts"><p><b>按大小合并</b>把单节点 2 接到四个城市的大树下，避免整棵大树加深一层。</p><p><b>路径压缩</b>查完 4 → 0 → 1，把 4 直接连到 1，下次查找少走一步。</p></div><div class="jump-actions">
-        <button type="button" data-jump="size">看按大小合并<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></button>
-        <button type="button" data-jump="compress">看路径压缩<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 8h10m-5-5 5 5-5 5"/></svg></button>
-    </div>
-</section>
-<section class="uf-ref" id="practice" aria-labelledby="uf-practice-title">
-    <h2 id="uf-practice-title">接着练这三题</h2>
-    <ul class="task-list">
-        <li><a href="https://leetcode.cn/problems/redundant-connection/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">684</span><span class="task-title">冗余连接</span><span class="task-skill">用一次失败的合并，找出成环的边。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
-        <li><a href="https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">1319</span><span class="task-title">连通网络的操作次数</span><span class="task-skill">结合剩余组数和线缆数量，求最少移动次数。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
-        <li><a href="https://leetcode.cn/problems/accounts-merge/description/" target="_blank" rel="noopener noreferrer"><span class="task-number">721</span><span class="task-title">账户合并</span><span class="task-skill">通过共享邮箱合并账户，再按根节点整理邮箱。</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li>
-    </ul>
-</section>
+</head><body>
+<header class="sitehead"><div class="outer headerbar"><a href="#top" class="brand"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="页内导航"><a href="#demo">五步演示</a><a href="#compare">优化对照</a><a href="#practice">练习题单</a></nav></div></header>
+<main id="top" class="outer">
+<div class="intro">
+<section class="lead"><h1>并查集</h1><p>并查集是一种记录<strong>哪些元素属于同一组</strong>的数据结构。开始时，每个元素单独成组。每当得知两个元素应该同组，就把它们所在的两组合并。</p>
+<p class="example">例如，A 和 B 同组，B 和 C 同组，那么 A 和 C 也同组。给每组选一个代表，就可以通过比较代表来判断两个元素是否同组。</p>
+<div class="ops"><p><code>find(x)</code><span>查找并返回元素 x 所在组的代表。</span></p><p><code>union(a, b)</code><span>先查两者的代表。代表不同就合并两组，代表相同就保留原分组。</span></p></div></section>
+<section class="problem" id="problem"><header><h2>例题 · 省份数量</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">力扣 547 ↗</a></header>
+<p>给定城市之间的双向道路。能直接到达或经其他城市中转到达的城市，都算在同一个省份。题目要求返回<strong>省份总数</strong>。一座孤立的城市也算一个省份。</p>
+<p>本例有 6 座城市，编号 0～5。输入矩阵中，<code>isConnected[i][j] = 1</code> 表示 i、j 直接相连。图中共有 <strong>5 条道路</strong>。例如，城市 0 和 1 能经城市 4 中转，所以它们属于同一个省份。</p>
+<figure class="map-frame"><svg id="roadmap" role="img" aria-label="六座城市的五条双向道路"></svg><figcaption><strong>题目给的道路</strong><span><i class="future"></i>待读取</span><span><i class="current"></i>本步读取</span><span><i></i>已读取</span></figcaption></figure>
+<details><summary>查看输入矩阵</summary><div class="matrix-panel"><table id="matrix" aria-label="城市连接矩阵"></table><p>矩阵关于主对角线对称。从上到下读上三角，跳过主对角线，每条道路只读一次。演示沿用这个顺序。</p></div></details></section></div>
 
-</main>
-<footer><div class="outer"><a href="#top">回到顶部 ↑</a></div></footer>
+<section id="demo" class="lab" aria-labelledby="demo-title"><div class="labtop"><div><h2 id="demo-title">用五条道路算出省份数</h2><p>每点一次「下一步」，就处理一条道路。也可以直接选一对城市，查看该步结果。</p></div>
+<div class="modes" role="group" aria-label="并查集版本"><button data-mode="basic" aria-pressed="true">基础版</button><button data-mode="compressed" aria-pressed="false">路径压缩版</button></div></div>
+<div class="bar"><div class="steps" id="steps" role="group" aria-label="按读取顺序选择道路"></div><div class="transport"><button id="reset" disabled>重置</button><button id="prev" disabled>← 上一步</button><button id="next">下一步 →</button></div></div>
+<div class="progressline"><h3 id="step-title">初始状态</h3><span id="step-counter" class="stepmeta" aria-live="polite">已处理 0 / 5 条道路</span></div>
+<div class="board"><div class="forestbox"><div class="canvas"><h3>分组的树形表示 <small>箭头由子节点指向父节点</small></h3><svg id="forest" role="img"></svg><div class="legend"><span><i></i>组的代表（根）</span><span><i class="outline"></i>本条道路端点</span><span><i class="relink"></i>本步改写的父指针</span></div>
+<div class="stats"><span>当前省份数 <strong id="count">6</strong></span><span>本步向上查找 <strong id="hops">0</strong> 次</span></div></div></div>
+<div class="ledger"><p id="result" class="conclusion"></p><div class="tracelines" id="paths"></div><ul id="writes" class="changes"></ul>
+<h4 class="table-title">父节点数组 <code>parent</code></h4><table id="parent-table" class="parent-table" aria-label="本步处理前后的父节点数组"></table><p class="groups" id="groups"></p></div></div></section>
+<details id="code-ref"><summary>展开 Python 参考代码</summary><p id="code-mode"></p><pre><code id="source"></code></pre></details>
+<section class="compare" id="compare"><h2>路径压缩省在哪一步？</h2><p>查找走到根以后，把沿途节点的父指针直接改为这个根，这叫<strong>路径压缩</strong>。两版都把第二个根挂到第一个根下，差别只在查找时是否改写沿途的父指针。</p>
+<table class="compare-table"><thead><tr><th scope="col">版本</th><th scope="col">第五步查找城市 4</th><th scope="col">这次查找</th><th scope="col">五步合计¹</th></tr></thead><tbody id="costs"></tbody></table>
+<p>第四步查找时，压缩版把 <code>4 → 0 → 1</code> 缩为 <code>4 → 1</code>。随后两版都把根 1 挂到根 2 下。到第五步再查 4，压缩版便少经过城市 0。</p>
+<p style="font-size:.75rem;margin-top:5px">¹ 每沿一条父指针向上走一次计一次，合计包含五条道路两端的所有查找。</p><button class="peek" id="peek">查看第四步的指针变化 ↑</button></section>
+<style>
+#practice.uf-practice { margin-block:42px 12px; scroll-margin:22px; color:var(--ink,#19352f); }
+#practice.uf-practice h2 { margin:0 0 18px; font-size:clamp(23px,3vw,32px); line-height:1.3; letter-spacing:-.035em; }
+#practice .pr-groups { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(16px,2.4vw,32px); }
+#practice .pr-group { min-width:0; }
+#practice .pr-group h3 { padding:0 0 8px; margin:0; border-bottom:2px solid var(--green,#24795c); color:var(--ink,#19352f); font-size:16px; line-height:1.5; font-weight:650; }
+#practice .pr-group ul { list-style:none; margin:0; padding:0; }
+#practice .pr-group li { margin:0; padding:0; border-bottom:1px solid var(--line,#d5dbcf); }
+#practice .pr-group a { display:grid; grid-template-columns:3.1ch minmax(0,1fr) 12px; gap:3px 12px; align-items:baseline; padding:13px 0; min-height:44px; color:inherit; text-decoration:none; box-sizing:border-box; }
+#practice .pr-group a:focus-visible { outline:2px solid var(--green,#24795c); outline-offset:1px; }
+#practice .pr-group a:hover strong { text-decoration:underline; text-underline-offset:3px; }
+#practice .pr-num { color:var(--green,#24795c); font:550 12px/1.5 var(--mono,monospace); font-variant-numeric:tabular-nums; align-self:start; }
+#practice .pr-group strong { color:var(--ink,#19352f); font-size:14px; font-weight:650; line-height:1.4; }
+#practice .pr-group small { color:var(--muted,#5f7067); display:block; grid-column:2/-1; font-size:12px; line-height:1.6; }
+#practice .pr-link-icon { width:12px; height:12px; color:var(--green,#24795c); }
+@media(max-width:820px) { #practice .pr-groups { grid-template-columns:1fr; gap:22px; } #practice .pr-group a { padding:9px 0; } }
+</style>
+<section id="practice" class="uf-practice" aria-labelledby="pr-title">
+<h2 id="pr-title">并查集练习题单</h2>
+<div class="pr-groups">
+<div class="pr-group"><h3>连通性与组数</h3><ul>
+<li><a href="https://leetcode.cn/problems/find-if-path-exists-in-graph/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1971</span><strong>寻找图中是否存在路径</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>处理所有边后，用两个端点的根判断可达性。</small></a></li>
+<li><a href="https://leetcode.cn/problems/redundant-connection/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">684</span><strong>冗余连接</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按输入顺序加边，找出首次合并失败的边。</small></a></li>
+<li><a href="https://leetcode.cn/problems/number-of-islands/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">200</span><strong>岛屿数量</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>只为陆地计数，再合并相邻的陆地格。</small></a></li>
+<li><a href="https://leetcode.cn/problems/number-of-operations-to-make-network-connected/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1319</span><strong>连通网络的操作次数</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>先判断线缆够不够，再用组数计算移动次数。</small></a></li>
+</ul></div>
+<div class="pr-group"><h3>等价关系与建模</h3><ul>
+<li><a href="https://leetcode.cn/problems/satisfiability-of-equality-equations/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">990</span><strong>等式方程的可满足性</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>先合并等式，再检查不等式是否与分组冲突。</small></a></li>
+<li><a href="https://leetcode.cn/problems/lexicographically-smallest-equivalent-string/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1061</span><strong>按字典序排列最小的等效字符串</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>合并等价字符，并记录每组字典序最小的字符。</small></a></li>
+<li><a href="https://leetcode.cn/problems/accounts-merge/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">721</span><strong>账户合并</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>用相同邮箱识别同组账户，再按根汇总邮箱。</small></a></li>
+<li><a href="https://leetcode.cn/problems/most-stones-removed-with-same-row-or-column/" target="_blank" rel="noopener noreferrer"><span class="pr-num">947</span><strong>移除最多的同行或同列石头</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>把同行或同列的石头连成组，推导每组最多能移走几块。</small></a></li>
+</ul></div>
+<div class="pr-group"><h3>有序合并与离线查询</h3><ul>
+<li><a href="https://leetcode.cn/problems/min-cost-to-connect-all-points/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1584</span><strong>连接所有点的最小费用</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按费用从低到高尝试连边，只累加成功合并的费用。</small></a></li>
+<li><a href="https://leetcode.cn/problems/path-with-minimum-effort/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1631</span><strong>最小体力消耗路径</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按高度差逐步加边，找出起点与终点首次连通的阈值。</small></a></li>
+<li><a href="https://leetcode.cn/problems/checking-existence-of-edge-length-limited-paths/description/" target="_blank" rel="noopener noreferrer"><span class="pr-num">1697</span><strong>检查边长度限制的路径是否存在</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按阈值处理查询，每次只纳入边长严格小于阈值的边。</small></a></li>
+<li><a href="https://leetcode.cn/problems/number-of-good-paths/" target="_blank" rel="noopener noreferrer"><span class="pr-num">2421</span><strong>好路径的数目</strong><svg class="pr-link-icon" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg><small>按节点值分批合并，再统计每组中本批节点能组成的路径。</small></a></li>
+</ul></div>
+</div></section>
+</main><footer><div class="outer"><a href="#top">回到顶部 ↑</a></div></footer>
 <script>
-const DSU = (() => {
+const ROAD = (() => {
   const matrix = [
     [1, 0, 0, 0, 1, 0],
     [0, 1, 0, 1, 1, 0],
@@ -155,144 +103,126 @@ const DSU = (() => {
     [1, 1, 1, 1, 1, 0],
     [0, 0, 0, 0, 0, 1]
   ];
-  const edges = [];
-  matrix.forEach((row, a) => row.forEach((value, b) => {
-    if (a < b && value) edges.push([a, b]);
-  }));
-  const modes = ['basic', 'size', 'full'];
+  const edges = matrix.flatMap((row, i) =>
+    row.flatMap((value, j) => i < j && value ? [[i, j]] : [])
+  );
 
-  function source(mode) {
-    const lines = [], at = {};
-    function line(key, code) {
-      at[key] = lines.length;
-      lines.push(code);
+  function pathFrom(parent, city) {
+    const path = [city];
+    while (parent[city] !== city) {
+      city = parent[city];
+      path.push(city);
     }
-    line('find', 'def find(self, x):');
-    if (mode === 'full') {
-      line('test', '    if x == self.parent[x]:');
-      line('root', '        return x');
-      line('hop', '    root = self.find(self.parent[x])');
-      line('compress', '    self.parent[x] = root');
-      line('return', '    return root');
-    } else {
-      line('test', '    while x != self.parent[x]:');
-      line('hop', '        x = self.parent[x]');
-      line('root', '    return x');
-    }
-    lines.push('');
-    line('start', 'def union(self, a, b):');
-    line('a', '    ra = self.find(a)');
-    line('b', '    rb = self.find(b)');
-    line('equal', '    if ra == rb:');
-    line('same', '        return False');
-    if (mode !== 'basic') {
-      line('compare', '    if self.size[ra] < self.size[rb]:');
-      line('swap', '        ra, rb = rb, ra');
-    }
-    line('merge', '    self.parent[rb] = ra');
-    if (mode !== 'basic') line('grow', '    self.size[ra] += self.size[rb]');
-    line('count', '    self.count -= 1');
-    line('done', '    return True');
-    return {lines, at};
+    return path;
   }
 
-  function simulate(mode, at) {
+  function groupsFrom(parent) {
+    const groups = new Map();
+    parent.forEach((_, city) => {
+      const path = pathFrom(parent, city);
+      const root = path[path.length - 1];
+      if (!groups.has(root)) groups.set(root, []);
+      groups.get(root).push(city);
+    });
+    return [...groups.values()];
+  }
+
+  function run(compressed) {
     const parent = matrix.map((_, i) => i);
-    const size = parent.map(() => 1);
-    const frames = [];
-    let count = parent.length, hops = 0, edge = -1, vars = {};
-    function emit(phase, title, note, active, route, codeLine, extra = {}, codeEnd = codeLine) {
+    let count = parent.length, totalHops = 0;
+    const frames = [{
+      parent: [...parent], before: [...parent], count, countBefore: count,
+      edge: -1, phase: 'init', route: [], active: [], hops: 0, totalHops,
+      paths: [[], []], roots: [], writes: [], groups: groupsFrom(parent)
+    }];
+    edges.forEach(([a, b], edge) => {
+      const before = [...parent], countBefore = count, writes = [];
+      function write(node, to, kind) {
+        const from = parent[node];
+        if (from !== to) {
+          writes.push({node, from, to, kind});
+          parent[node] = to;
+        }
+      }
+      function find(city) {
+        const path = pathFrom(parent, city);
+        const root = path[path.length - 1];
+        if (compressed) {
+          for (let i = path.length - 2; i >= 0; i--) write(path[i], root, 'compress');
+        }
+        return path;
+      }
+      const paths = [find(a), find(b)];
+      const roots = paths.map(path => path[path.length - 1]);
+      const [ra, rb] = roots;
+      const merged = ra !== rb;
+      if (merged) {
+        write(rb, ra, 'merge');
+        count--;
+      }
+      const hops = paths[0].length + paths[1].length - 2;
+      totalHops += hops;
+      const route = merged ? [rb, ra] : pathFrom(parent, b);
       frames.push({
-        edge, phase, title, note, active: [...active], route: [...route],
-        parent: [...parent], size: [...size], count, hops, codeLine, codeEnd,
-        vars: {...vars, ...extra}
+        parent: [...parent], before, count, countBefore, edge,
+        phase: merged ? 'merge' : 'same', route,
+        active: [...new Set([a, b, ...roots])], hops, totalHops,
+        paths, roots, writes, groups: groupsFrom(parent)
       });
-    }
-    emit('init', '每座城市各自成组', '起点有 6 个省份，每座城市都是自己的根。', [], [], -1);
-
-    function find(city, key) {
-      emit('find', '查找城市 ' + city + ' 的根',
-        '从城市 ' + city + ' 出发，沿父指针向上查找。',
-        [city], [city], key === 'ra' ? at.a : at.b, {x: city});
-      let x = city;
-      const path = [city];
-      while (parent[x] !== x) {
-        const from = x;
-        x = parent[from];
-        path.push(x);
-        hops++;
-        emit('hop', '沿父指针走一步',
-          'parent[' + from + '] = ' + x + '，查找从 ' + from + ' 移到 ' + x + '。',
-          [from, x], path, at.hop, {x});
-      }
-      const root = x;
-      if (mode === 'full') {
-        for (let i = path.length - 2; i >= 0; i--) {
-          const node = path[i], old = parent[node];
-          if (old === root) continue;
-          parent[node] = root;
-          emit('compress', '压缩城市 ' + node + ' 的路径',
-            '回溯时把 parent[' + node + '] 从 ' + old + ' 改为 ' + root + '，省份数仍为 ' + count + '。',
-            [node, root], [node, root], at.compress, {x: node, root});
-        }
-      }
-      vars[key] = root;
-      const compact = mode === 'full' && path.length > 1;
-      const note = city === root
-        ? 'parent[' + root + '] 等于自身，直接返回 ' + root + '。'
-        : '这次查找走过 ' + path.join(' → ') + '，返回根 ' + root + '。';
-      emit('root', 'find(' + city + ') 返回 ' + root, note, [root],
-        compact ? [city, root] : path, compact ? at.return : at.root,
-        compact ? {x: city, root} : {x: root});
-      return root;
-    }
-
-    edges.forEach(([a, b], index) => {
-      edge = index;
-      vars = {a, b};
-      emit('start', '处理道路 ' + a + '–' + b,
-        '依次查找道路两个端点 ' + a + '、' + b + ' 所在的组。',
-        [a, b], [], at.start);
-      let ra = find(a, 'ra'), rb = find(b, 'rb');
-      if (ra === rb) {
-        emit('same', '同一个根，跳过合并',
-          '两个端点的根都是 ' + ra + '，省份数保持为 ' + count + '。',
-          [ra], [], at.same);
-        return;
-      }
-      if (mode !== 'basic') {
-        const swap = size[ra] < size[rb];
-        const details = {['size[' + ra + ']']: size[ra], ['size[' + rb + ']']: size[rb]};
-        let note;
-        if (size[ra] === size[rb]) {
-          note = '两组各有 ' + size[ra] + ' 个成员，平局时把根 ' + rb + ' 挂到根 ' + ra + '。';
-        } else {
-          const [small, large] = swap ? [ra, rb] : [rb, ra];
-          note = '根 ' + small + ' 有 ' + size[small] + ' 个成员，根 ' + large + ' 有 ' + size[large] + ' 个，小树挂到大树下。';
-        }
-        emit('compare', '比较两棵树的大小', note, [ra, rb], [], at.compare, details,
-          swap ? at.swap : at.compare);
-        if (swap) [ra, rb] = [rb, ra];
-      }
-      const before = count;
-      parent[rb] = ra;
-      size[ra] += size[rb]; // Also keep display-only group sizes for the basic trace.
-      count--;
-      vars.ra = ra;
-      vars.rb = rb;
-      emit('merge', '把根 ' + rb + ' 挂到根 ' + ra,
-        'parent[' + rb + '] = ' + ra + '，两个组并为一组，省份数 ' + before + ' → ' + count + '。',
-        [rb, ra], [rb, ra], at.merge, {}, at.count);
     });
     return frames;
   }
-  const traces = {}, snippets = {};
-  modes.forEach(mode => {
-    const {lines, at} = source(mode);
-    snippets[mode] = lines;
-    traces[mode] = simulate(mode, at);
-  });
-  return {edges, matrix, modes, traces, snippets};
+
+  function python(mode) {
+    if (mode !== 'basic' && mode !== 'compressed') throw new RangeError('Unknown mode');
+    const find = mode === 'compressed'
+      ? [
+          '        path = []',
+          '        while x != self.parent[x]:',
+          '            path.append(x)',
+          '            x = self.parent[x]',
+          '        for node in reversed(path):',
+          '            self.parent[node] = x',
+          '        return x'
+        ]
+      : [
+          '        while x != self.parent[x]:',
+          '            x = self.parent[x]',
+          '        return x'
+        ];
+    return [
+      'class UnionFind:',
+      '    def __init__(self, n):',
+      '        self.parent = list(range(n))',
+      '        self.count = n',
+      '',
+      '    def find(self, x):',
+      ...find,
+      '',
+      '    def union(self, a, b):',
+      '        ra = self.find(a)',
+      '        rb = self.find(b)',
+      '        if ra == rb:',
+      '            return False',
+      '        self.parent[rb] = ra',
+      '        self.count -= 1',
+      '        return True',
+      '',
+      '',
+      'class Solution:',
+      '    def findCircleNum(self, isConnected):',
+      '        n = len(isConnected)',
+      '        uf = UnionFind(n)',
+      '        for i in range(n):',
+      '            for j in range(i + 1, n):',
+      '                if isConnected[i][j]:',
+      '                    uf.union(i, j)',
+      '        return uf.count'
+    ].join('\n');
+  }
+
+  const trace = {basic: run(false), compressed: run(true)};
+  return {edges, matrix, trace, python};
 })();
 
 // SVG forests use a parent array; layout order is stable within each component.
@@ -313,7 +243,7 @@ function createForest(svg) {
   svg.style.display = 'block';
   const links = make('g', svg, { 'aria-hidden': 'true', 'stroke-linecap': 'round' });
   const circles = make('g', svg, { 'aria-hidden': 'true' });
-  let nodes = [], positions = [], animationId = 0, current = null, lastBox = '';
+  let nodes = [], positions = [], animationId = 0, current = null, lastBox = '', displayedParent = null;
   const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
   function layout(parents, width, height, radius) {
@@ -372,38 +302,46 @@ function createForest(svg) {
     lastBox = Math.round(width) + ',' + Math.round(height);
     svg.setAttribute('viewBox', '0 0 ' + width + ' ' + height);
     const radius = Math.min(width < 420 ? 15.5 : 20, (height - 53) / 8);
-    const parents = frame.parent, path = frame.route || [];
+    const parents = frame.parent;
     ensureNodes(parents.length);
     const target = layout(parents, width, height, radius);
     const start = positions.length === parents.length
       ? positions.map(p => ({ ...p })) : target;
-    const writeStep = frame.phase === 'merge' || frame.phase === 'compress';
-    const prior = previousFrame && previousFrame.parent.length === parents.length
-      ? previousFrame.parent : parents;
-    const changed = new Set(parents.map((p, i) => writeStep && p !== prior[i] ? i : -1));
-    const active = new Set(frame.active || []);
-    const routeEdges = new Set(path.slice(1).map((to, index) => path[index] + ',' + to));
+    const prior = displayedParent || previousFrame?.parent || parents;
+    displayedParent = parents.slice();
+    // Use the changes made by this road, even after a backwards or non-adjacent jump.
+    const writes = new Map((frame.writes || []).filter(w => w.from !== w.to)
+      .map(w => [w.node, w]));
+    const paths = (frame.paths || []).filter(path => Array.isArray(path) && path.length);
+    const endpoints = paths.length === 2 ? paths.map(path => path[0])
+      : Array.isArray(frame.edge) ? frame.edge : frame.active || [];
+    const active = new Set(endpoints);
+    const routeEdges = new Set(paths.flatMap(path =>
+      path.slice(1).map((to, idx) => path[idx] + ',' + to)));
     const roots = parents.map((p, i) => p === i ? i : null).filter(i => i !== null);
     const assignments = parents.flatMap((p, i) => p === i ? [] : [i + ' 指向 ' + p]);
-    svg.setAttribute('aria-label', '父指针森林。根节点 ' + roots.join('、') + '。' + assignments.join('，'));
+    const details = [...writes.values()].map(w => w.node + ' 的父节点由 ' + w.from + ' 改为 ' + w.to);
+    svg.setAttribute('aria-label', ['父指针森林', '根节点 ' + roots.join('、'),
+      assignments.join('，') || '各城市独立', details.join('，')].filter(Boolean).join('。'));
 
     nodes.forEach(({ group, halo, dot, label }, i) => {
-      const root = parents[i] === i, focus = active.has(i) || changed.has(i);
+      const root = parents[i] === i, endpoint = active.has(i), changed = writes.has(i);
       group.dataset.root = String(root);
-      group.dataset.active = String(focus);
+      group.dataset.active = String(endpoint);
+      group.dataset.changed = String(changed);
       halo.setAttribute('r', radius + 4.4);
-      halo.setAttribute('stroke', focus ? palette.accent : 'none');
+      halo.setAttribute('stroke', endpoint ? palette.accent : 'none');
       dot.setAttribute('r', radius);
-      dot.setAttribute('stroke', focus ? palette.accent : root ? palette.root : palette.stroke);
-      dot.setAttribute('fill', root ? palette.root : focus ? palette.accentSoft : palette.paper);
+      dot.setAttribute('stroke', changed ? palette.accent : root ? palette.root : palette.stroke);
+      dot.setAttribute('fill', root ? palette.root : changed ? palette.accentSoft : palette.paper);
       label.setAttribute('fill', root ? '#ffffff' : palette.ink);
       label.setAttribute('font-size', width < 420 ? 15 : 18);
     });
 
     links.replaceChildren();
     const edgeElems = [];
-    function edge(i, p, color, weight, kind) {
-      const group = make('g', links, { 'data-edge': i + '-' + p });
+    function edge(i, p, color, weight, kind, emphasis) {
+      const group = make('g', links, { 'data-edge': i + '-' + p, 'data-emphasis': emphasis || 'normal' });
       const shaft = make('line', group, { stroke: color, 'stroke-width': weight });
       const head = make('path', group, { fill: color });
       edgeElems.push({ i, p, group, shaft, head, weight, kind });
@@ -412,9 +350,11 @@ function createForest(svg) {
     parents.forEach((p, i) => {
       if (smooth && prior[i] !== p && prior[i] !== i) edge(i, prior[i], palette.old, 1.3, 'old');
       if (p !== i) {
-        const focus = changed.has(i) || routeEdges.has(i + ',' + p);
-        edge(i, p, focus ? palette.accent : palette.line, focus ? 2.6 : 1.8,
-          smooth && prior[i] !== p ? 'new' : 'same');
+        const changed = writes.has(i), walked = routeEdges.has(i + ',' + p);
+        const color = changed ? palette.accent : walked ? '#2a7260' : palette.line;
+        edge(i, p, color, changed ? 3 : walked ? 2.4 : 1.8,
+          smooth && prior[i] !== p ? 'new' : 'same',
+          changed ? 'write' : walked ? 'walk' : 'normal');
       }
     });
 
@@ -478,193 +418,159 @@ function createForest(svg) {
   return render;
 }
 
-function drawArray(container, frame, previousFrame = null, mode = 'basic') {
-  if (!document.getElementById('dsu-array-styles')) {
-    const style = document.createElement('style');
-    style.id = 'dsu-array-styles';
-    style.textContent = `
-      .dsu-array{width:100%;border-collapse:separate;border-spacing:3px 4px;table-layout:fixed;font:600 14px/1.25 "SFMono-Regular",Consolas,"Liberation Mono",monospace;font-variant-numeric:tabular-nums;color:#19352f}
-      .dsu-array .row-label{width:6.5ch;padding:0 3px 0 0;text-align:left;white-space:nowrap;color:#53695f;font-weight:550;font-size:.86em}
-      .dsu-array th[scope=col]{text-align:center;padding:0 0 2px;font-size:.82em;font-weight:500;color:#677a6e;background:transparent}
-      .dsu-array td{text-align:center;vertical-align:middle;height:29px;padding:0;background:#f7f8f2;border:1px solid #d9dfd3;border-radius:4px}
-      .dsu-array td.watched{border-color:#d8a082;background:#fff6eb}
-      .dsu-array td.written{color:#8c3d1c;border-color:#b65a32;background:#f8d9c4;font-weight:750}
-      .dsu-array td.empty{color:#9ca89f;background:transparent;border-color:transparent;font-weight:400}
-      .dsu-array th.city-active{color:#a04824;font-weight:750}
-      @media(max-width:450px){.dsu-array{font-size:13px;border-spacing:2px 3px}.dsu-array td{height:26px}}
-    `;
-    document.head.appendChild(style);
-  }
-  const table = document.createElement('table');
-  table.className = 'dsu-array';
-  table.setAttribute('aria-label', '当前数组状态');
-  const active = new Set(frame.active || []);
-  const head = table.createTHead().insertRow(), body = table.createTBody();
-  function heading(row, value, scope, className) {
-    const th = document.createElement('th');
-    th.scope = scope; th.className = className; th.textContent = value;
-    row.appendChild(th);
-    return th;
-  }
-  heading(head, '城市', 'col', 'row-label');
-  frame.parent.forEach((_, i) => heading(head, i, 'col', active.has(i) ? 'city-active' : ''));
-  function row(name, values, rootsOnly) {
-    const tr = body.insertRow();
-    heading(tr, name, 'row', 'row-label');
-    values.forEach((value, i) => {
-      const td = tr.insertCell(), root = frame.parent[i] === i;
-      if (rootsOnly && !root) {
-        td.textContent = '·'; td.className = 'empty';
-        td.setAttribute('aria-label', '城市 ' + i + ' 是非根节点');
-      } else {
-        td.textContent = value;
-        const before = previousFrame && previousFrame[name];
-        const mutated = (frame.phase === 'merge' || frame.phase === 'compress') &&
-          before && before[i] !== value;
-        td.className = mutated ? 'written' : active.has(i) ? 'watched' : '';
-        td.setAttribute('aria-label', name + '[' + i + '] 等于 ' + value + (mutated ? '，本步更新' : ''));
-      }
+// The input is an undirected graph. Its fixed geometry never follows the forest layout.
+function createRoadMap(svg) {
+  const coordinates = [[34,29],[169,28],[34,106],[169,107],[90,68],[262,68]];
+  const roads = [[0,4],[1,3],[1,4],[2,4],[3,4]];
+  const ns = 'http://www.w3.org/2000/svg';
+  const append = (tag, attrs) => {
+    const el = document.createElementNS(ns, tag);
+    Object.entries(attrs).forEach(([key,value]) => el.setAttribute(key,value));
+    svg.appendChild(el);
+    return el;
+  };
+  svg.replaceChildren();
+  svg.setAttribute('viewBox','0 0 294 136');
+  svg.setAttribute('role','img');
+  const lines = roads.map(([a,b]) => append('line', {
+    x1:coordinates[a][0], y1:coordinates[a][1], x2:coordinates[b][0], y2:coordinates[b][1],
+    'data-road':a + '-' + b, 'stroke-linecap':'round'
+  }));
+  const cityNodes = coordinates.map(([x,y],i) => {
+    const dot = append('circle',{cx:x,cy:y,r:13.5,'stroke-width':1.5,'data-city':i});
+    const number = append('text',{x,y,'text-anchor':'middle','dominant-baseline':'central',
+      'font-family':'ui-monospace, Consolas, monospace','font-weight':'650','font-size':'14.5'});
+    number.textContent = i;
+    return {dot,number};
+  });
+  const render = step => {
+    const current = Math.max(0, Math.min(roads.length, Math.floor(Number(step) || 0)));
+    const edge = roads[current-1] || [];
+    const touched = new Set(roads.slice(0,current).flat());
+    lines.forEach((line,i) => {
+      const state = i + 1 === current ? 'current' : i < current ? 'processed' : 'future';
+      line.dataset.state = state;
+      line.setAttribute('stroke',state === 'current' ? '#b3542c' : state === 'processed' ? '#398365' : '#87998e');
+      line.setAttribute('stroke-width',state === 'current' ? 3.6 : state === 'processed' ? 2.5 : 1.8);
+      line.setAttribute('stroke-dasharray',state === 'future' ? '4 4' : 'none');
     });
-  }
-  row('parent', frame.parent, false);
-  if (mode !== 'basic') row('size', frame.size, true);
-  container.replaceChildren(table);
+    cityNodes.forEach(({dot,number},i) => {
+      const focus = edge.includes(i), seen=touched.has(i);
+      dot.setAttribute('fill',focus ? '#fce3d0' : seen ? '#e0efe5' : '#fffdf7');
+      dot.setAttribute('stroke',focus ? '#b3542c' : seen ? '#398365' : '#829488');
+      number.setAttribute('fill',focus ? '#8b401f' : '#19352f');
+    });
+    svg.setAttribute('aria-label', '城市直接道路。0—4、1—3、1—4、2—4、3—4。城市 5 独立。' +
+      (current ? '当前处理第 ' + current + ' 条道路 ' + edge.join('—') + '。' : '初始状态，尚未处理道路。'));
+  };
+  render(0);
+  return render;
 }
 
 (() => {
-  const get = id => document.getElementById(id);
-  const els = Object.fromEntries(['count','hops','frame-title','frame-note','mobile-line','vars','lines','roads','matrix','arrays','prev','next','play','reset','seek','speed','frame-num','codebox','template','template-name'].map(id => [id,get(id)]));
-  const modeNames = {basic:'基础版',size:'按大小合并',full:'按大小合并＋路径压缩'};
-  const paint = createForest(get('forest'));
-  let mode = 'basic', index = 0, playing = false, timer = null, shownMode = '';
-  const trace = () => DSU.traces[mode];
-  const el = (tag, text, cls) => {const node = document.createElement(tag); node.textContent = text; if(cls)node.className = cls; return node;};
-  const phone = window.matchMedia('(max-width:680px)');
-  const syncCodeBox = () => { els.codebox.open = !phone.matches; };
-  syncCodeBox();
-  if(phone.addEventListener) phone.addEventListener('change',syncCodeBox);
-
-  DSU.edges.forEach(([a,b],edge) => {
-    const btn = el('button',a+'–'+b);
-    btn.type='button'; btn.setAttribute('aria-label','跳至第 '+(edge+1)+' 条道路，'+a+' 和 '+b);
-    btn.onclick=() => {stop();setFrame(trace().findIndex(f => f.edge===edge));};
-    els.roads.appendChild(btn);
+  const byId = id => document.getElementById(id);
+  const make = (tag, text, cls) => {
+    const element = document.createElement(tag);
+    element.textContent = text;
+    if (cls) element.className = cls;
+    return element;
+  };
+  const forest = createForest(byId('forest'));
+  const roadMap = createRoadMap(byId('roadmap'));
+  const n = ROAD.matrix.length, last = ROAD.edges.length;
+  let mode = 'basic', step = 0, lastRenderedMode;
+  const roadButtons = ROAD.edges.map(([a,b], idx) => {
+    const button = make('button', a + '↔' + b);
+    button.type = 'button'; button.dataset.step = idx + 1;
+    button.setAttribute('aria-label', '第 ' + (idx + 1) + ' 步，城市 ' + a + ' 与 ' + b);
+    button.onclick = () => change(mode, idx + 1);
+    byId('steps').appendChild(button); return button;
   });
-  const head=els.matrix.createTHead().insertRow();
-  ['i/j',0,1,2,3,4,5].forEach(x => head.appendChild(el('th',x)));
-  const matrixBody=els.matrix.createTBody();
-  DSU.matrix.forEach((row,i) => {
-    const r=matrixBody.insertRow();r.appendChild(el('th',i));
-    row.forEach((v,j) => {const td=r.insertCell();td.textContent=v;if(i<j&&v)td.className='edge';});
+  const matrixBody = byId('matrix').createTBody();
+  const matrixHead = byId('matrix').createTHead().insertRow();
+  ['i/j',...Array.from({length:n},(_,i)=>i)].forEach(label=>matrixHead.appendChild(make('th',label)));
+  ROAD.matrix.forEach((row,i)=>{
+    const tr=matrixBody.insertRow(); tr.appendChild(make('th',i));
+    row.forEach((v,j)=>{const td=tr.insertCell();td.textContent=v;if(i<j&&v)td.className='road';});
   });
-  function highlight(line, target) {
-    const pattern=/(\b(?:def|if|while|return|True|False)\b|\b(?:find|union)\b|\b\d+\b)/g;
-    let cursor=0;
-    for(const m of line.matchAll(pattern)){
-      target.append(document.createTextNode(line.slice(cursor,m.index)));
-      target.append(el('span',m[0], /^(find|union)$/.test(m[0])?'fn':/^\d/.test(m[0])?'num':'kw'));
-      cursor=m.index+m[0].length;
+  function showParents(frame) {
+    const table=byId('parent-table');table.replaceChildren();
+    const head=table.createTHead().insertRow();
+    ['城市 x',...Array.from({length:n},(_,i)=>i)].forEach(t=>{const th=make('th',t);th.scope='col';head.appendChild(th);});
+    const body=table.createTBody();
+    for(const [key,values,label] of [['before',frame.before,'处理前'],['after',frame.parent,'处理后']]){
+      const row=body.insertRow();row.dataset.row=key;
+      const th=make('th',label);th.scope='row';row.appendChild(th);
+      values.forEach((v,i)=>{
+        const td=row.insertCell();td.textContent=v;
+        if(key==='after'&&v!==frame.before[i])td.className='changed';
+        td.setAttribute('aria-label',label+' parent['+i+'] = '+v);
+      });
     }
-    target.append(document.createTextNode(line.slice(cursor)));
   }
-  function fillCode() {
-    const lines=DSU.snippets[mode];els.lines.replaceChildren();
-    lines.forEach((code,i)=>{
-      const row=el('div','','ln'), t=el('span','','t');
-      row.appendChild(el('span',String(i+1).padStart(2,'0'),'n'));highlight(code,t);row.appendChild(t);els.lines.appendChild(row);
-    });
-    const init=[
-      'class UnionFind:', '    def __init__(self, n):',
-      '        self.parent = list(range(n))', '        self.count = n',
-    ];
-    if(mode!=='basic')init.push('        self.size = [1] * n');
-    const solution=[
-      'class Solution:', '    def findCircleNum(self, isConnected):',
-      '        n = len(isConnected)', '        uf = UnionFind(n)',
-      '        for i in range(n):','            for j in range(i + 1, n):',
-      '                if isConnected[i][j]:','                    uf.union(i, j)','        return uf.count'
-    ];
-    els.template.textContent=[...init,'',...lines.map(line=>line?'    '+line:''),'','',...solution,'','',
-      'isConnected = [',...DSU.matrix.map(r=>'    ['+r.join(', ')+'],'),']','print(Solution().findCircleNum(isConnected))  # 2'].join('\n');
-    els['template-name'].textContent=modeNames[mode]+' · 含本例输入，可直接运行。';
+  function showDecisions(frame) {
+    const paths=byId('paths'), changes=byId('writes');
+    paths.replaceChildren();changes.replaceChildren();
+    if(!step){
+      byId('result').textContent='每座城市单独成组，所以初始省份数是 6。';
+      const intro=make('p','parent[x] 记录城市 x 的父节点。顺着父节点向上找，遇到 parent[x] = x 就到了根。根是这一组的代表。','intro-note');
+      const first=make('p','第一条道路连接城市 0 和 4。点击「下一步」，看这两组如何合并。','intro-note');
+      paths.append(intro,first);
+    }else{
+      const [ra,rb]=frame.roots;
+      byId('result').textContent=frame.phase==='merge'
+        ? '两个根分别是 '+ra+' 和 '+rb+'，合并两组，省份数 '+frame.countBefore+' → '+frame.count+'。'
+        : '两个端点的根都是 '+ra+'，已经同组，省份数保持 '+frame.count+'。';
+      frame.paths.forEach((p,i)=>{
+        const line=make('p','','traceline');
+        line.append(make('code','find('+p[0]+')'),make('b',p.join(' → ')),make('small',p.length===1?'自身是根':'返回根 '+frame.roots[i]));
+        paths.appendChild(line);
+      });
+      frame.writes.forEach(w=>{
+        const li=make('li','');li.append(make('span',w.kind==='merge'?'合并':'压缩','tag'),make('code','parent['+w.node+']：'+w.from+' → '+w.to));
+        changes.appendChild(li);
+      });
+      if(!frame.writes.length)changes.appendChild(make('li','父指针均保持原值。'));
+    }
+    const groups=byId('groups');groups.replaceChildren(make('b',step===last?'最终分组　':'当前分组　'),document.createTextNode(frame.groups.map(group=>'{'+group.join(', ' )+'}').join('　')));
   }
-  function focusCode(f){
-    Array.from(els.lines.children).forEach((row,i)=>row.classList.toggle('hi',i>=f.codeLine&&i<=f.codeEnd));
-    if(!els.codebox.open||f.codeLine<0){if(f.codeLine<0)els.lines.scrollTop=0;return;}
-    const row=els.lines.children[f.codeLine], lim=els.lines.getBoundingClientRect(), rect=row.getBoundingClientRect();
-    const end=els.lines.children[f.codeEnd]?.getBoundingClientRect().bottom || rect.bottom;
-    if(rect.top<lim.top+3) els.lines.scrollTop+=rect.top-lim.top-10;
-    else if(end>lim.bottom-3) els.lines.scrollTop+=end-lim.bottom+10;
-  }
-  els.codebox.addEventListener('toggle',()=>{if(els.codebox.open)focusCode(trace()[index]);});
-  function render(animate=true){
-    const list=trace(), f=list[index], last=index===list.length-1, codeChanged=mode!==shownMode;
-    if(codeChanged){fillCode();shownMode=mode;}
-    paint(f,list[index-1]||null,animate&&!codeChanged);
-    drawArray(els.arrays,f,list[index-1]||null,mode);
-    els.count.textContent=f.count;els.hops.textContent=f.hops;
-    els['frame-title'].textContent=f.title;
-    els['frame-note'].textContent=f.note;
-    els['mobile-line'].textContent=f.codeLine<0?'parent = list(range(n))':DSU.snippets[mode][f.codeLine].trim();
-    els.vars.replaceChildren(...Object.entries(f.vars).map(([k,v])=>el('span',k+' = '+v)));
-    focusCode(f);
+  function render(animated) {
+    const trace=ROAD.trace[mode], f=trace[step], endpoints=step?ROAD.edges[step-1]:[];
+    const changedMode=lastRenderedMode!==mode;
+    forest(f,trace[Math.max(step-1,0)],animated&&!changedMode);roadMap(step);
+    byId('count').textContent=f.count;byId('hops').textContent=f.hops;
+    byId('step-counter').textContent='已处理 '+step+' / '+last+' 条道路';
+    byId('step-title').textContent=step?'第 '+step+' 步 · 连接城市 '+endpoints.join(' 与 '):'初始状态';
+    byId('prev').disabled=byId('reset').disabled=step===0;byId('next').disabled=step===last;
     document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===mode)));
-    Array.from(els.roads.children).forEach((b,i)=>{
-      b.classList.toggle('active',i===f.edge);b.classList.toggle('done',i<f.edge);
-      if(i===f.edge)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');
-    });
-    els.matrix.querySelectorAll('.selected').forEach(td=>td.classList.remove('selected'));
-    if(f.edge>=0){const [a,b]=DSU.edges[f.edge];matrixBody.rows[a].cells[b+1].classList.add('selected');}
-    els.seek.max=list.length-1;els.seek.value=index;els.seek.setAttribute('aria-valuetext',(index+1)+' / '+list.length+'，'+f.title);
-    els['frame-num'].textContent=(index+1)+' / '+list.length;
-    els.prev.disabled=els.reset.disabled=index===0;
-    els.next.textContent=last?(mode==='full'?'看收益 ↓':'重跑双优化 →'):'下一步 →';
-    els.play.textContent=playing?'Ⅱ 暂停':last?'▷ 重播':'▷ 播放';els.play.setAttribute('aria-pressed',String(playing));
+    roadButtons.forEach((b,i)=>{if(i+1===step)b.setAttribute('aria-current','step');else b.removeAttribute('aria-current');b.classList.toggle('past',i+1<step);});
+    byId('matrix').querySelectorAll('.current').forEach(td=>td.classList.remove('current'));
+    if(step)matrixBody.rows[endpoints[0]].cells[endpoints[1]+1].classList.add('current');
+    showDecisions(f);showParents(f);
+    if(changedMode){
+      byId('code-mode').textContent=mode==='basic'?'基础版 · 找根后把第二个根挂到第一个根下。':'路径压缩版 · 每次找根后，将沿途节点直接连到根。';
+      byId('source').textContent=ROAD.python(mode);
+      lastRenderedMode=mode;
+    }
   }
-  function setFrame(n,animate=true){index=Math.max(0,Math.min(trace().length-1,n));render(animate);}
-  function stop(){if(timer!==null)clearInterval(timer);timer=null;playing=false;els.play.setAttribute('aria-pressed','false');els.play.textContent=index===trace().length-1?'▷ 重播':'▷ 播放';}
-  function start(){
-    stop();if(index===trace().length-1)setFrame(0,false);
-    playing=true;render(false);
-    timer=setInterval(()=>{
-      if(index<trace().length-1)setFrame(index+1);
-      if(index===trace().length-1)stop();
-    },Number(els.speed.value));
+  function change(nextMode,nextStep){
+    const animate=nextMode===mode&&Math.abs(nextStep-step)===1;
+    mode=nextMode;step=Math.min(last,Math.max(0,nextStep));render(animate);
   }
-  function switchMode(next){
-    if(!DSU.modes.includes(next)||next===mode)return;
-    const old=trace(), current=old[index];stop();mode=next;
-    if(current.edge<0){setFrame(0,false);return;}
-    const target=trace(), candidates=target.map((f,i)=>({f,i})).filter(({f})=>f.edge===current.edge);
-    const matching=candidates.filter(({f})=>f.phase===current.phase);
-    const chosen=matching.find(({f})=>f.title===current.title)||
-      matching.find(({f})=>current.phase==='find'||current.phase==='root'?f.vars.x===current.vars.x:false)||
-      (matching.length ? matching[matching.length-1]:candidates.find(({f})=>f.phase==='merge'||f.phase==='same'));
-    setFrame((chosen||candidates[0]).i,false);
-  }
-  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
-  function next(){
-    stop();if(index<trace().length-1){setFrame(index+1);return;}
-    if(mode!=='full'){mode='full';setFrame(0,false);}
-    else get('compare').scrollIntoView({block:'start'});
-  }
-  els.prev.onclick=()=>{stop();setFrame(index-1);};els.next.onclick=next;
-  els.reset.onclick=()=>{stop();setFrame(0,false);};
-  els.play.onclick=()=>{if(playing){stop();render(false);}else start();};
-  els.seek.oninput=()=>{stop();setFrame(Number(els.seek.value),false);};
-  els.speed.onchange=()=>{if(playing)start();};
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();render(false);}});
-  document.querySelectorAll('[data-jump]').forEach(b=>b.onclick=()=>{
-    stop();mode=b.dataset.jump==='compress'?'full':'size';
-    const phase=b.dataset.jump==='compress'?'compress':'compare';
-    setFrame(trace().findIndex(f=>f.edge===3&&f.phase===phase),false);
-    get('demo').scrollIntoView({block:'start'});
-  });
+  byId('prev').onclick=()=>change(mode,step-1);byId('next').onclick=()=>change(mode,step+1);
+  byId('reset').onclick=()=>change(mode,0);
+  document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>change(b.dataset.mode,step));
+  byId('peek').onclick=()=>{change('compressed',4);byId('demo').scrollIntoView({block:'start'});};
   document.addEventListener('keydown',e=>{
-    if(e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName))return;
-    if(e.key==='ArrowRight'&&index<trace().length-1){e.preventDefault();next();}
-    else if(e.key==='ArrowLeft'&&index>0){e.preventDefault();stop();setFrame(index-1);}
+    if(e.ctrlKey||e.altKey||e.metaKey||e.shiftKey||!byId('demo').contains(e.target))return;
+    if(e.key==='ArrowLeft'&&step>0){e.preventDefault();change(mode,step-1);}
+    if(e.key==='ArrowRight'&&step<last){e.preventDefault();change(mode,step+1);}
   });
+  for(const [key,label] of [['basic','基础版'],['compressed','路径压缩版']]){
+    const frame=ROAD.trace[key][last], path=frame.paths[1], tr=byId('costs').insertRow();
+    const th=make('th',label);th.scope='row';tr.appendChild(th);
+    for(const value of [path.join(' → '),(path.length-1)+' 次',frame.totalHops+' 次'])tr.insertCell().textContent=value;
+  }
   render(false);
 })();
 
