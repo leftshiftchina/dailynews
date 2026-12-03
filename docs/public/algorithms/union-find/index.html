@@ -5,9 +5,9 @@
 <title>并查集：用「省份数量」看懂查找、合并与优化</title>
 <style>
 :root{--paper:#fbfaf5;--sheet:#fffefa;--ink:#203b32;--muted:#56685e;--green:#22694e;--line:#d3dbce;--wash:#eff4ea;--warm:#995126;--pale:#f9ecdc;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;font:17px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
-*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}h1{font-size:clamp(45px,6vw,68px);letter-spacing:.04em;margin-bottom:22px}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar nav{display:flex;gap:22px}.bar nav a{font-size:.8rem;color:var(--muted);text-decoration:none}.bar a:hover{text-decoration:underline}
+*{box-sizing:border-box}body,h1,h2,h3,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}h1{font-size:clamp(41px,5.5vw,62px);letter-spacing:.04em;margin-bottom:22px}h1 small{display:inline-block;margin-left:.2em;font:italic 400 .50em/1.1 Georgia,serif;letter-spacing:0;color:var(--muted)}.road-pairs{color:var(--green);font-family:var(--mono);font-size:.93em}.road-pairs span{white-space:nowrap}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar nav{display:flex;gap:22px}.bar nav a{font-size:.8rem;color:var(--muted);text-decoration:none}.bar a:hover{text-decoration:underline}
 main>section{padding-block:48px;border-bottom:1px solid var(--line);scroll-margin-top:16px}main>#intro{padding-top:45px}main>section>p,.opt-item>p{max-width:43em}section p+p{margin-top:12px}#intro .lead{font-size:1.08rem}.functions{margin-top:22px}.functions div{display:grid;grid-template-columns:minmax(112px,7.5em) 1fr;gap:10px;padding-block:5px}.functions dt{color:var(--green);font-weight:650}
-.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.input{margin-top:18px}.input summary,.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:.86rem}.input p,.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}.input pre{width:fit-content}
+.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:.86rem}.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}
 pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:auto;background:var(--wash);font-size:.81rem;line-height:1.65}
 .walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
 .controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
@@ -18,26 +18,26 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 .exercise-list{list-style:none;margin-top:17px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:26px}.exercise-list li{min-width:0;display:flex;border-bottom:1px solid var(--line)}.exercise-list li:nth-child(4n+1){border-top:2px solid var(--green)}.exercise-list a{display:grid;grid-template-columns:4ch minmax(0,1fr) 13px;gap:10px;align-items:baseline;width:100%;padding:13px 0;color:var(--ink);text-decoration:none;line-height:1.5}.exercise-no{color:var(--green);font:550 .78rem/1.5 var(--mono)}.exercise-title{font-size:.87rem;font-weight:650}.exercise-arrow{display:block;width:12px;height:12px;align-self:start;margin-top:5px;color:var(--green)}.exercise-list a:hover .exercise-title,.exercise-list a:focus-visible .exercise-title{text-decoration:underline}
 @media(max-width:820px){.exercise-list{display:block;border-top:2px solid var(--green)}.exercise-list li:nth-child(4n+1){border-top:0}.exercise-list a{min-height:44px;padding:11px 1px;align-items:center}.exercise-arrow{align-self:center;margin-top:0}}
 .foot{padding:18px 0 32px;font-size:.8rem}
-@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}.bar nav{gap:12px}.bar nav a{font-size:.74rem}main>section{padding-block:34px}main>#intro{padding-top:29px}h1{font-size:43px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:195px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:4.5em}.state th,.state td{padding:6px 1px}.state table{font-size:.82rem}.state .arrow{padding:0 .02em}.find-calls{padding:8px 12px;gap:4px 15px}.find-calls code{font-size:.82rem}.comparison{font-size:.84rem}.comparison th,.comparison td{padding:8px 5px 8px 0}.comparison thead th{font-size:.74rem}.opt-item{margin-top:22px}.opt-item .formula{font-size:.8rem}}
+@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}.bar nav{gap:12px}.bar nav a{font-size:.74rem}main>section{padding-block:34px}main>#intro{padding-top:29px}h1{font-size:39px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:195px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:4.5em}.state th,.state td{padding:6px 1px}.state table{font-size:.82rem}.state .arrow{padding:0 .02em}.find-calls{padding:8px 12px;gap:4px 15px}.find-calls code{font-size:.82rem}.comparison{font-size:.84rem}.comparison th,.comparison td{padding:8px 5px 8px 0}.comparison thead th{font-size:.74rem}.opt-item{margin-top:22px}.opt-item .formula{font-size:.8rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style></head>
 <body>
 <header class="mast"><div class="wrap bar"><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><nav aria-label="文章目录"><a href="#basic">基础演示</a><a href="#optimizations">两种优化</a><a href="#practice">题单</a></nav></div></header>
 <main class="wrap">
-<section id="intro"><h1>并查集</h1>
-<p class="lead"><strong>并查集是一种维护不相交集合的数据结构。</strong>每个元素只属于一个集合。两个集合合并后，它们的所有成员都属于同一个集合。</p>
-<p>并查集常用来解决<strong>分组和连通性问题</strong>，包括判断两个元素是否同组、统计无向图中有几个连通分量，以及判断加入一条边是否会形成环。</p>
-<p>并查集一般提供两个方法：</p>
-<dl class="functions"><div><dt><code>find(x)</code></dt><dd>查找并返回元素 x 所在集合的代表。两个元素的代表相同，就说明它们属于同一集合。</dd></div><div><dt><code>union(a, b)</code></dt><dd>合并 a 和 b 所在的集合。先分别查找两个代表，代表不同就合并两组，代表相同就保留当前分组。</dd></div></dl>
+<section id="intro"><h1>并查集 <small lang="en">Union-Find</small></h1>
+<p class="lead"><strong>并查集是一种维护不相交集合的数据结构。</strong>每个元素只属于一个集合，多个集合可以随着新关系的加入而合并。</p>
+<p>它常用于解决分组与连通性问题：判断两个元素是否同组、统计无向图的连通分量，以及判断向无向图加入一条边后是否会形成环。</p>
+<p>Union 是“合并”，Find 是“查找”。实现并查集的核心是这两个方法：</p>
+<dl class="functions"><div><dt><code>union(x, y)</code></dt><dd>把 x 和 y 各自所在的集合合并成一个集合。如果它们已经同组，分组保持不变。</dd></div><div><dt><code>find(x)</code></dt><dd>查找 x 属于哪个集合，返回该集合的标识。若 <code>find(x) == find(y)</code>，就说明 x 和 y 在同一个集合中。</dd></div></dl>
 </section>
 <section id="problem"><div class="problem-header"><h2>例题：省份数量</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 ↗</a></div>
-<p>给你 <code>n</code> 座城市，以及一张 <code>n × n</code> 的连接矩阵。对于两座不同的城市 i、j，矩阵值为 <code>1</code> 表示它们之间有直达道路，为 <code>0</code> 表示没有直达道路。道路都是双向的。</p>
-<p><strong>能互相到达的所有城市合为一个省份</strong>，中途经过其他城市也算。孤立的城市自己构成一个省份。题目要求返回一个整数：这些城市总共构成多少个省份？</p>
+<p>有 6 座城市，编号为 0～5。下面五对城市之间各有一条双向道路：</p>
+<p class="road-pairs"><span>0 ↔ 4</span>、<span>1 ↔ 3</span>、<span>1 ↔ 4</span>、<span>2 ↔ 4</span>、<span>3 ↔ 4</span>。</p>
+<p>直接相连或能经其他城市中转到达的城市，归为同一个省。孤立的城市自己算一个省。<strong>这 6 座城市一共构成几个省？</strong></p>
 <figure class="sample">
 <svg viewBox="0 0 470 145" role="img" aria-label="城市道路示例。0 连 4，1 连 3 和 4，2 连 4，3 连 4。5 没有道路。"><g stroke="#6b8d75" stroke-width="2.6" fill="none"><path d="M55 36 170 74 282 36 282 112 170 74 55 112"/></g><g stroke="#678d74" fill="#eaf2e6" stroke-width="1.7"><circle cx="55" cy="36" r="16"/><circle cx="55" cy="112" r="16"/><circle cx="170" cy="74" r="16"/><circle cx="282" cy="36" r="16"/><circle cx="282" cy="112" r="16"/><circle cx="418" cy="74" r="16" fill="#fffefa"/></g><g fill="#203b32" text-anchor="middle" dominant-baseline="central" font-family="monospace" font-size="16"><text x="55" y="36">0</text><text x="55" y="112">2</text><text x="170" y="74">4</text><text x="282" y="36">1</text><text x="282" y="112">3</text><text x="418" y="74">5</text></g></svg>
-<figcaption>本例中，0 和 1 可以经 4 中转。城市 0～4 彼此可达，城市 5 单独成组，因此答案是 <strong>2</strong>。</figcaption></figure>
-<details class="input"><summary>本例输入矩阵</summary><pre id="matrix"></pre><p>主对角线上的 1 表示城市自身。按行读取主对角线上方的 1，恰好得到五条互不重复的道路。</p></details></section>
-<section id="basic"><h2>基础版并查集</h2><p>用数组 <code>parent</code> 存每个节点的父节点。查找时沿父指针向上走，遇到 <code>parent[x] == x</code> 的节点就到了根，根就是这组的代表。</p><p>按矩阵顺序，五条道路依次是 (0, 4)、(1, 3)、(1, 4)、(2, 4)、(3, 4)。基础版固定把第二个根挂到第一个根下。每成功合并一次，省份数就减 1。</p><div class="walk"><div class="walk-top"><div><span class="sr-only" data-role="title">初始状态</span><code class="walk-title" data-role="call">初始化</code><small data-role="counter" aria-live="polite">0 / 5</small></div>
+<figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure></section>
+<section id="basic"><h2>基础版并查集</h2><p>用数组 <code>parent</code> 存每个节点的父节点。查找时沿父指针向上走，遇到 <code>parent[x] == x</code> 的节点就到了根，根就是这组的代表。</p><p>依次处理上面的五条道路。基础版固定把第二个根挂到第一个根下。每成功合并一次，省份数就减 1。</p><div class="walk"><div class="walk-top"><div><span class="sr-only" data-role="title">初始状态</span><code class="walk-title" data-role="call">初始化</code><small data-role="counter" aria-live="polite">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="find-calls" data-role="calls" aria-label="两次查找的返回值"></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
@@ -62,7 +62,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <section id="compare"><h2>同样五条道路，查找少走了几步？</h2><p>每沿一条父指针向上走一次计 1 步，从根本身开始查找计 0 步。下表统计为道路两端找根时，沿父指针走过的总步数。</p>
 <table class="comparison"><thead><tr><th>实现</th><th>前四条合计</th><th>第五条</th><th>五条合计</th></tr></thead><tbody id="costs"></tbody></table>
 <p>两版都得到 <strong>2 个省份</strong>。差异出现在最后处理 <code>(3, 4)</code> 时：基础版查 3 走 <code>3 → 1 → 2</code>，查 4 走 <code>4 → 0 → 1 → 2</code>，共 5 步。两种优化一起用，两条路径变为 <code>3 → 1</code> 和 <code>4 → 1</code>，合计 2 步。</p>
-<p class="note">对于一般规模的输入，基础版单次查找最坏为 O(n)。同时使用路径压缩与按秩合并后，每次查找或合并的均摊时间复杂度为 O(α(n))，其中 α 是增长极慢的反阿克曼函数。本题读连接矩阵仍需 O(n²) 时间。</p>
+<p class="note">对于一般规模的输入，基础版单次查找最坏为 O(n)。同时使用路径压缩与按秩合并后，每次查找或合并的均摊时间复杂度为 O(α(n))，其中 α 是增长极慢的反阿克曼函数。</p>
 </section>
 <section id="practice" aria-labelledby="exercise-heading">
   <h2 id="exercise-heading">并查集练习题单</h2>
@@ -85,17 +85,8 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 </main><footer class="wrap foot"><a href="#intro">回到顶部 ↑</a></footer>
 <script>
 const ROAD = (() => {
-  const matrix = [
-    [1, 0, 0, 0, 1, 0],
-    [0, 1, 0, 1, 1, 0],
-    [0, 0, 1, 0, 1, 0],
-    [0, 1, 0, 1, 1, 0],
-    [1, 1, 1, 1, 1, 0],
-    [0, 0, 0, 0, 0, 1]
-  ];
-  const edges = matrix.flatMap((row, i) =>
-    row.flatMap((value, j) => i < j && value ? [[i, j]] : [])
-  );
+  const cityCount = 6;
+  const edges = [[0, 4], [1, 3], [1, 4], [2, 4], [3, 4]];
 
   function pathFrom(parent, city) {
     const path = [city];
@@ -129,7 +120,7 @@ const ROAD = (() => {
 
   function run(mode) {
     const {ranked, compressed} = options(mode);
-    const parent = matrix.map((_, i) => i);
+    const parent = Array.from({length: cityCount}, (_, city) => city);
     const rank = parent.map(() => 0);
     let count = parent.length, totalHops = 0;
     const frames = [{
@@ -248,7 +239,7 @@ const ROAD = (() => {
   }
 
   const trace = Object.fromEntries(modes.map(mode => [mode, run(mode)]));
-  return {edges, matrix, modes, trace, python};
+  return {edges, modes, trace, python};
 })();
 
 // SVG forests use a parent array; layout order is stable within each component.
@@ -453,8 +444,6 @@ function createForest(svg) {
     if (cls) e.className = cls;
     return e;
   };
-  const n = ROAD.matrix.length;
-  document.getElementById('matrix').textContent = '[\n'+ROAD.matrix.map(r=>'  ['+r.join(', ')+']').join(',\n')+'\n]';
 
   function renderArray(table, label, values, before, parents) {
     table.replaceChildren();
