@@ -1,7 +1,7 @@
 {
-  "name": "AI 前沿科技简报",
-  "short_name": "AI简报",
-  "description": "基于 VitePress 与 GitHub Pages 的 AI 前沿科技内容分享站",
+  "name": "左移手记",
+  "short_name": "左移手记",
+  "description": "读 AI 论文，试开源项目，写开发笔记。",
   "start_url": "/dailynews/",
   "scope": "/dailynews/",
   "display": "standalone",

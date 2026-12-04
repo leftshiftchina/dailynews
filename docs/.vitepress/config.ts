@@ -19,8 +19,8 @@ const dailyItems = fs
 const latestDailyLink = dailyItems[0]?.link ?? '/daily/2026-06-23'
 
 export default defineConfig({
-  title: 'AI 前沿科技简报',
-  description: '基于 VitePress 与 GitHub Pages 的 AI 前沿科技内容分享站',
+  title: '左移手记',
+  description: '读 AI 论文，试开源项目，写开发笔记。',
   base: '/dailynews/',
   lang: 'zh-CN',
   cleanUrls: true,
@@ -29,7 +29,7 @@ export default defineConfig({
     ['meta', { name: 'theme-color', content: '#ffd42a' }],
     ['meta', { name: 'mobile-web-app-capable', content: 'yes' }],
     ['meta', { name: 'apple-mobile-web-app-capable', content: 'yes' }],
-    ['meta', { name: 'apple-mobile-web-app-title', content: 'AI简报' }],
+    ['meta', { name: 'apple-mobile-web-app-title', content: '左移手记' }],
     ['link', { rel: 'manifest', href: '/dailynews/manifest.webmanifest' }],
     ['link', { rel: 'icon', href: '/dailynews/favicon.svg', type: 'image/svg+xml' }],
     ['link', { rel: 'icon', href: '/dailynews/icon-192.png', type: 'image/png', sizes: '192x192' }],
@@ -38,13 +38,13 @@ export default defineConfig({
   ],
   themeConfig: {
     logo: '/favicon.svg',
-    siteTitle: 'AI Frontier Brief',
+    siteTitle: 'LeftShift',
+    latestDailyLink,
     nav: [
       { text: '首页', link: '/' },
-      { text: 'AI简报', link: latestDailyLink },
+      { text: 'AI 简报', link: latestDailyLink },
       { text: '搭建同款网站', link: '/build/install-guide' },
       { text: '部署', link: '/build/github-pages' },
-      { text: 'GitHub', link: 'https://github.com/' }
     ],
     sidebar: [
       {
@@ -122,7 +122,7 @@ export default defineConfig({
       }
     },
     socialLinks: [
-      { icon: 'github', link: 'https://github.com/' }
+      { icon: 'github', link: 'https://github.com/leftshiftchina/dailynews' }
     ]
   },
   markdown: {
