@@ -16,7 +16,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 .walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
 .controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
 .diagram{background:#f5f8ee;border-bottom:1px solid var(--line);padding:14px 20px 10px}.diagram figcaption{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:.76rem;color:var(--muted)}.diagram figcaption strong{font-size:.86rem;color:var(--ink)}.diagram svg{display:block;width:100%;height:290px}.diagram-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:.72rem;color:var(--muted);line-height:1.45}.dot,.rim,.stroke{display:inline-block;margin-right:5px;vertical-align:1px}.dot,.rim{width:8px;height:8px;border-radius:50%}.dot{background:#24795c}.rim{border:1.5px solid #b3542c}.stroke{vertical-align:4px;width:15px;height:2px;background:#b3542c}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state thead th{font-size:.82em;color:var(--muted)}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.rank-panel{margin-top:11px}.rank-panel summary{display:list-item;width:fit-content;color:var(--green);font-size:.83rem}.rank-panel table{margin-top:5px}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.refcode{margin-top:15px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.refcode{margin-top:15px}
 .opt-questions{max-width:43em;padding-inline-start:1.4em}.opt-questions li+li{margin-top:8px}.opt-item{margin:26px 0 0}.opt-item h3{margin-bottom:8px}
 
 .exercise-list{list-style:none;margin-top:17px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:26px}.exercise-list li{min-width:0;display:flex;border-bottom:1px solid var(--line)}.exercise-list li:nth-child(4n+1){border-top:2px solid var(--green)}.exercise-list a{display:grid;grid-template-columns:4ch minmax(0,1fr) 13px;gap:10px;align-items:baseline;width:100%;padding:13px 0;color:var(--ink);text-decoration:none;line-height:1.5}.exercise-no{color:var(--green);font:550 .78rem/1.5 var(--mono)}.exercise-title{font-size:.87rem;font-weight:650}.exercise-arrow{display:block;width:12px;height:12px;align-self:start;margin-top:5px;color:var(--green)}.exercise-list a:hover .exercise-title,.exercise-list a:focus-visible .exercise-title{text-decoration:underline}
@@ -159,7 +159,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
-<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
+<div class="walk-details"><div class="state"><table aria-label="parent 数组，本步改变的值显示为旧值到新值"><tbody><tr data-role="parents"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
@@ -214,7 +214,7 @@ class Solution:
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
-<div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table><details class="rank-panel" data-role="rank-panel"><summary><code>rank</code> 数组</summary><table data-role="ranks" aria-label="本步的 rank 数组，只有根节点的秩参与合并比较"></table></details></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
+<div class="walk-details"><div class="state"><table aria-label="parent 和 rank 数组，每列对应同一座城市，变动项显示旧值和新值"><tbody><tr data-role="parents"></tr><tr data-role="ranks"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
@@ -577,17 +577,8 @@ function createForest(svg) {
     return e;
   };
 
-  function renderArray(table, label, values, before, parents) {
-    table.replaceChildren();
-    if (table.dataset.role === 'ranks') {
-      const header = table.createTHead().insertRow();
-      for (const value of ['城市 x', ...values.keys()]) {
-        const cell = make('th', value);
-        cell.scope = 'col';
-        header.appendChild(cell);
-      }
-    }
-    const row = table.createTBody().insertRow();
+  function renderArray(row, label, values, before, parents) {
+    row.replaceChildren();
     const rowHeader = make('th', label);
     rowHeader.scope = 'row';
     row.appendChild(rowHeader);
