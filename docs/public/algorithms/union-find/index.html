@@ -160,7 +160,36 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
-<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.count = n
+
+    def find(self, x):
+        while x != self.parent[x]:
+            x = self.parent[x]
+        return x
+
+    def union(self, a, b):
+        ra = self.find(a)
+        rb = self.find(b)
+        if ra == rb:
+            return False
+        self.parent[rb] = ra
+        self.count -= 1
+        return True
+
+
+class Solution:
+    def findCircleNum(self, isConnected):
+        n = len(isConnected)
+        uf = UnionFind(n)
+        # 从右到左逐列遍历上三角，与演示的道路顺序一致
+        for j in reversed(range(n)):
+            for i in range(j):
+                if isConnected[i][j]:
+                    uf.union(i, j)
+        return uf.count</code></pre></details>
 <section class="performance" aria-labelledby="basic-performance">
 <h3 id="basic-performance">性能分析</h3>
 <p class="cost-scope">设有 <var>n</var> 座城市、<var>m</var> 条道路。两版都按给定的道路列表分析，力扣原题扫描连接矩阵还需 O(n²) 时间。</p>
@@ -186,12 +215,48 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table data-role="parents" aria-label="parent 数组，本步改变的值显示为旧值到新值"></table><details class="rank-panel" data-role="rank-panel"><summary><code>rank</code> 数组</summary><table data-role="ranks" aria-label="本步的 rank 数组，只有根节点的秩参与合并比较"></table></details></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
-<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source"></code></pre></details>
+<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
+    def __init__(self, n):
+        self.parent = list(range(n))
+        self.rank = [0] * n
+
+    def find(self, x):
+        if self.parent[x] != x:
+            self.parent[x] = self.find(self.parent[x])
+        return self.parent[x]
+
+    def union(self, x, y):
+        root_x = self.find(x)
+        root_y = self.find(y)
+        if root_x == root_y:
+            return
+
+        if self.rank[root_x] &lt; self.rank[root_y]:
+            self.parent[root_x] = root_y
+        elif self.rank[root_x] &gt; self.rank[root_y]:
+            self.parent[root_y] = root_x
+        else:
+            self.parent[root_y] = root_x
+            self.rank[root_x] += 1
+
+
+class Solution:
+    def findCircleNum(self, isConnected):
+        n = len(isConnected)
+        uf = UnionFind(n)
+        # 从右到左逐列遍历上三角，与演示的道路顺序一致
+        for j in reversed(range(n)):
+            for i in range(j):
+                if isConnected[i][j]:
+                    uf.union(i, j)
+
+        # 每个省对应一个根节点
+        return sum(uf.parent[i] == i for i in range(n))</code></pre></details>
 <section class="performance" aria-labelledby="optimized-performance">
 <h3 id="optimized-performance">性能分析</h3>
 <dl class="costs">
-<div><dt>时间复杂度</dt><dd><strong>O(n + m·α(n))</strong>。初始化需要 O(n)，之后每次 <code>find</code> 或 <code>union</code> 均摊 O(α(n))。α 是增长极慢的反阿克曼函数。</dd></div>
-<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。<code>parent</code>、<code>rank</code> 和查找时暂存的路径合计占用线性空间。</dd></div>
+<div><dt>时间复杂度</dt><dd><strong>O(n + m·α(n))</strong>。初始化和最后统计根节点各用 O(n)，每次 <code>find</code> 或 <code>union</code> 均摊 O(α(n))。α 是增长极慢的反阿克曼函数。</dd></div>
+<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。<code>parent</code> 和 <code>rank</code> 各占 O(n)，按秩合并下 <code>find</code> 的递归栈最多占 O(log n)。</dd></div>
 </dl>
 </section>
 </section>
@@ -245,15 +310,14 @@ const ROAD = (() => {
     const optimized = mode === 'optimized';
     const parent = Array.from({length: cityCount}, (_, city) => city);
     const rank = parent.map(() => 0);
-    let count = parent.length;
     const frames = [{
-      parent: [...parent], before: [...parent], count, countBefore: count,
+      parent: [...parent], before: [...parent], count: cityCount, countBefore: cityCount,
       edge: -1, phase: 'init', route: [], active: [],
       paths: [[], []], roots: [], writes: [], groups: groupsFrom(parent),
       rank: [...rank], rankBefore: [...rank], rankWrites: [], unionDecision: null
     }];
     edges.forEach(([a, b], edge) => {
-      const before = [...parent], countBefore = count, writes = [];
+      const before = [...parent], countBefore = frames[edge].count, writes = [];
       const rankBefore = [...rank], rankWrites = [];
       function write(node, to, kind) {
         const from = parent[node];
@@ -262,16 +326,20 @@ const ROAD = (() => {
           parent[node] = to;
         }
       }
-      function find(city) {
-        const path = pathFrom(parent, city);
-        const root = path[path.length - 1];
-        if (optimized) {
-          for (let i = path.length - 2; i >= 0; i--) write(path[i], root, 'compress');
+      function find(city, path) {
+        if (!optimized) {
+          path.push(...pathFrom(parent, city));
+          return path[path.length - 1];
         }
-        return path;
+        path.push(city);
+        if (parent[city] !== city) {
+          const root = find(parent[city], path);
+          write(city, root, 'compress');
+        }
+        return parent[city];
       }
-      const paths = [find(a), find(b)];
-      const roots = paths.map(path => path[path.length - 1]);
+      const paths = [[], []];
+      const roots = [find(a, paths[0]), find(b, paths[1])];
       const [ra, rb] = roots;
       const merged = ra !== rb;
       const rankA = rank[ra], rankB = rank[rb];
@@ -284,84 +352,26 @@ const ROAD = (() => {
           rankWrites.push({node: winner, from: rank[winner], to: rank[winner] + 1});
           rank[winner]++;
         }
-        count--;
       }
       const unionDecision = {
         ra, rb, rankA, rankB, winner, loser, ranked: optimized, tie,
         increment: tie, same: !merged
       };
       const route = merged ? [loser, winner] : pathFrom(parent, b);
+      const groups = groupsFrom(parent);
       frames.push({
-        parent: [...parent], before, count, countBefore, edge,
+        parent: [...parent], before, count: groups.length, countBefore, edge,
         phase: merged ? 'merge' : 'same', route,
         active: [...new Set([a, b, ...roots])],
-        paths, roots, writes, groups: groupsFrom(parent),
+        paths, roots, writes, groups,
         rank: [...rank], rankBefore, rankWrites, unionDecision
       });
     });
     return frames;
   }
 
-  function python(mode) {
-    const optimized = mode === 'optimized';
-    const find = optimized
-      ? [
-          '        path = []',
-          '        while x != self.parent[x]:',
-          '            path.append(x)',
-          '            x = self.parent[x]',
-          '        for node in reversed(path):',
-          '            self.parent[node] = x',
-          '        return x'
-        ]
-      : [
-          '        while x != self.parent[x]:',
-          '            x = self.parent[x]',
-          '        return x'
-        ];
-    return [
-      'class UnionFind:',
-      '    def __init__(self, n):',
-      '        self.parent = list(range(n))',
-      ...(optimized ? ['        self.rank = [0] * n'] : []),
-      '        self.count = n',
-      '',
-      '    def find(self, x):',
-      ...find,
-      '',
-      '    def union(self, a, b):',
-      '        ra = self.find(a)',
-      '        rb = self.find(b)',
-      '        if ra == rb:',
-      '            return False',
-      ...(optimized ? [
-        '        if self.rank[ra] < self.rank[rb]:',
-        '            ra, rb = rb, ra'
-      ] : []),
-      '        self.parent[rb] = ra',
-      ...(optimized ? [
-        '        if self.rank[ra] == self.rank[rb]:',
-        '            self.rank[ra] += 1'
-      ] : []),
-      '        self.count -= 1',
-      '        return True',
-      '',
-      '',
-      'class Solution:',
-      '    def findCircleNum(self, isConnected):',
-      '        n = len(isConnected)',
-      '        uf = UnionFind(n)',
-      '        # 从右到左逐列遍历上三角，与演示的道路顺序一致',
-      '        for j in reversed(range(n)):',
-      '            for i in range(j):',
-      '                if isConnected[i][j]:',
-      '                    uf.union(i, j)',
-      '        return uf.count'
-    ].join('\n');
-  }
-
   const trace = {basic: run('basic'), optimized: run('optimized')};
-  return {edges, trace, python};
+  return {edges, trace};
 })();
 
 // SVG forests use a parent array; layout order is stable within each component.
@@ -635,7 +645,6 @@ function createForest(svg) {
     const forest = createForest(role('forest'));
     let step = 0, pending = 0, revision = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    role('source').textContent = ROAD.python(mode);
 
     function display(next) {
       clearTimeout(pending);
