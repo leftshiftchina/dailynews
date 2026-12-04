@@ -19,7 +19,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 .walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
 .controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
 .diagram{background:#f5f8ee;border-bottom:1px solid var(--line);padding:14px 20px 10px}.diagram figcaption{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:.76rem;color:var(--muted)}.diagram figcaption strong{font-size:.86rem;color:var(--ink)}.diagram svg{display:block;width:100%;height:290px}.diagram-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:.72rem;color:var(--muted);line-height:1.45}.dot,.rim,.stroke{display:inline-block;margin-right:5px;vertical-align:1px}.dot,.rim{width:8px;height:8px;border-radius:50%}.dot{background:#24795c}.rim{border:1.5px solid #b3542c}.stroke{vertical-align:4px;width:15px;height:2px;background:#b3542c}
-.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.refcode{margin-top:15px}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.code-reference{margin-top:23px}.code-reference h4{font-size:1.08rem;margin-bottom:5px}
 .opt-questions{max-width:43em;padding-inline-start:1.4em}.opt-questions li+li{margin-top:8px}.opt-item{margin:26px 0 0}.opt-item h4{font-size:1.08rem;margin-bottom:8px}
 
 .exercise-list{list-style:none;margin-top:17px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:26px}.exercise-list li{min-width:0;display:flex;border-bottom:1px solid var(--line)}.exercise-list li:nth-child(4n+1){border-top:2px solid var(--green)}.exercise-list a{display:grid;grid-template-columns:4ch minmax(0,1fr) 13px;gap:10px;align-items:baseline;width:100%;padding:13px 0;color:var(--ink);text-decoration:none;line-height:1.5}.exercise-no{color:var(--green);font:550 .78rem/1.5 var(--mono)}.exercise-title{font-size:.87rem;font-weight:650}.exercise-arrow{display:block;width:12px;height:12px;align-self:start;margin-top:5px;color:var(--green)}.exercise-list a:hover .exercise-title,.exercise-list a:focus-visible .exercise-title{text-decoration:underline}
@@ -101,14 +101,18 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
   <li><a href="#intro">什么是并查集？</a></li>
   <li><a href="#problem">练练手</a>
     <ul>
-      <li><a href="#basic">基础解法 · 逐对合并城市</a>
+      <li><a href="#basic">基础解法</a>
         <ul>
+          <li><a href="#basic-code">参考代码</a></li>
           <li><a href="#basic-performance">性能分析</a></li>
           <li><a href="#optimizations">思考</a></li>
         </ul>
       </li>
-      <li><a href="#optimized">优化解法 · 路径压缩与按秩合并</a>
-        <ul><li><a href="#optimized-performance">性能分析</a></li></ul>
+      <li><a href="#optimized">优化解法</a>
+        <ul>
+          <li><a href="#optimized-code">参考代码</a></li>
+          <li><a href="#optimized-performance">性能分析</a></li>
+        </ul>
       </li>
     </ul>
   </li>
@@ -168,7 +172,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <text x="410" y="78">5</text>
 </g></svg>
 <figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure>
-<section class="method" id="basic"><h3>基础解法 · 逐对合并城市</h3>
+<section class="method" id="basic"><h3>基础解法</h3>
 <p>先让每座城市各自构成一个集合。依次处理每对相连的城市，把它们所在的集合合并。所有道路都处理完后，能互相到达的城市就归到了同一个集合。<strong>剩下几个集合，就有几个省。</strong></p>
 <p>先定义如下变量：</p>
 <dl class="functions variables">
@@ -181,7 +185,9 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 数组，本步改变的值显示为旧值到新值"><tbody><tr data-role="parents"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
-<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
+<section class="code-reference" id="basic-code" aria-labelledby="basic-code-title">
+<h4 id="basic-code-title">参考代码</h4>
+<details data-role="code" class="refcode"><summary>Python</summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
         self.count = n
@@ -211,6 +217,7 @@ class Solution:
                 if isConnected[i][j]:
                     uf.union(i, j)
         return uf.count</code></pre></details>
+</section>
 <section class="performance" aria-labelledby="basic-performance">
 <h4 id="basic-performance">性能分析</h4>
 <p class="cost-scope">设有 <var>n</var> 座城市、<var>m</var> 条道路。两版都按给定的道路列表分析，力扣原题扫描连接矩阵还需 O(n²) 时间。</p>
@@ -226,7 +233,7 @@ class Solution:
 </ul>
 </section>
 </section>
-<section class="method" id="optimized"><h3>优化解法 · 路径压缩与按秩合并</h3>
+<section class="method" id="optimized"><h3>优化解法</h3>
 <div class="opt-item"><h4>1. 路径压缩</h4>
 <p><code>find(x)</code> 找到根后，让查找路径上的节点直接指向根，后续查找就能跳过中间节点。</p></div>
 <div class="opt-item"><h4>2. 按秩合并</h4>
@@ -236,7 +243,9 @@ class Solution:
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 和 rank 数组，每列对应同一座城市，变动项显示旧值和新值"><tbody><tr data-role="parents"></tr><tr data-role="ranks"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
-<details data-role="code" class="refcode"><summary>Python 参考代码</summary><pre><code data-role="source">class UnionFind:
+<section class="code-reference" id="optimized-code" aria-labelledby="optimized-code-title">
+<h4 id="optimized-code-title">参考代码</h4>
+<details data-role="code" class="refcode"><summary>Python</summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
         self.rank = [0] * n
@@ -273,6 +282,7 @@ class Solution:
 
         # 每个省对应一个根节点
         return sum(uf.parent[i] == i for i in range(n))</code></pre></details>
+</section>
 <section class="performance" aria-labelledby="optimized-performance">
 <h4 id="optimized-performance">性能分析</h4>
 <dl class="costs">
@@ -754,6 +764,12 @@ function createForest(svg) {
     }
     setCurrent(index);
   }
+  function revealReference(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (target && target.classList.contains('code-reference')) {
+      target.querySelector('details').open = true;
+    }
+  }
   function requestUpdate() {
     if (!frame) frame = requestAnimationFrame(updateCurrent);
   }
@@ -774,6 +790,7 @@ function createForest(svg) {
     const link = event.target.closest('a');
     if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
     const section = sections[links.indexOf(link)];
+    revealReference(link.hash);
     setOpen(false);
     if (section) {
       const heading = section.querySelector('h2,h3,h4') || section;
@@ -805,7 +822,11 @@ function createForest(svg) {
   else narrow.addListener(adapt);
   window.addEventListener('scroll', requestUpdate, {passive:true});
   window.addEventListener('resize', resize);
-  window.addEventListener('hashchange', requestUpdate);
+  window.addEventListener('hashchange', () => {
+    revealReference(location.hash);
+    requestUpdate();
+  });
+  revealReference(location.hash);
   resize();
   updateCurrent();
 })();
