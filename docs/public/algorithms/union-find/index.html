@@ -233,10 +233,15 @@ class Solution:
 </section>
 </section>
 <section class="method" id="optimized"><h3>优化解法</h3>
-<div class="opt-item"><h4>1. 路径压缩</h4>
-<p><code>find(x)</code> 找到根后，让查找路径上的节点直接指向根，后续查找就能跳过中间节点。</p></div>
-<div class="opt-item"><h4>2. 按秩合并</h4>
-<p>用秩（<code>rank</code>）估计树高，初始值为 0。<code>union(x, y)</code> 时让低秩的根指向高秩的根，若两根同秩，就选一个作为新根并把它的秩加 1。</p></div>
+<div class="opt-item"><h4>解题思路</h4>
+<ol><li>将每座城市初始化为一个独立的集合。</li><li>遍历所有相连的城市，利用路径压缩加快根节点的查找，通过按秩合并控制树的高度。</li><li>统计最终的集合数量，即为省份数量。</li></ol></div>
+<div class="opt-item"><h4>变量定义</h4>
+<dl class="functions variables"><div><dt><code>parent[i]</code></dt><dd>记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</dd></div>
+<div><dt><code>rank[i]</code></dt><dd>记录以节点 <code>i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</dd></div></dl></div>
+<div class="opt-item"><h4>核心函数</h4>
+<dl class="functions"><div><dt><code>find(x)</code>：路径压缩</dt><dd>递归查找根节点，在递归返回时将查找路径上的节点直接指向根节点，使后续查找可以跳过中间节点。</dd></div>
+<div><dt><code>union(x, y)</code>：按秩合并</dt><dd>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，将低秩的根节点指向高秩的根节点；若秩相同，将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，并将新根节点的秩加 1。</dd></div></dl></div>
+<div class="opt-item"><h4>结果统计</h4><p>每个集合有且仅有一个根节点，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
