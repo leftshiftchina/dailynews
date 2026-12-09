@@ -173,21 +173,14 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 </g></svg>
 <figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure>
 <section class="method" id="basic"><h3>基础解法</h3>
-<p>先让每座城市各自构成一个集合。依次处理每对相连的城市，把它们所在的集合合并。所有道路都处理完后，能互相到达的城市就归到了同一个集合。<strong>剩下几个集合，就有几个省。</strong></p>
-<p>先定义如下变量：</p>
-<dl class="functions variables">
-<div><dt><code>parent[i]</code></dt><dd>记录城市 <code>i</code> 的父节点编号。初始化时，每座城市都指向自己，即 <code>parent[i] = i</code>。</dd></div>
-</dl>
-<p>有了 <code>parent</code> 数组，就可以实现并查集的两个核心函数。每个集合用一棵树表示，根节点的父节点是自己，即 <code>parent[x] == x</code>。同一个集合中的所有节点，沿着父指针向上查找，最终都会到达同一个根节点。</p>
-<div class="opt-item"><h4>1. find(x)：查找根节点</h4>
-<p>从节点 <code>x</code> 出发，不断沿着 <code>parent[x]</code> 查找父节点，直到找到一个父节点是自己的节点，这个节点就是根节点。返回根节点的编号，就能知道 <code>x</code> 属于哪个集合。</p>
-<p>例如，若 <code>parent[4] = 0</code>、<code>parent[0] = 1</code>、<code>parent[1] = 1</code>，那么查找过程就是 4 → 0 → 1，最终 <code>find(4)</code> 返回 1。如果两个节点的 <code>find</code> 结果相同，就说明它们属于同一个集合。</p></div>
-<div class="opt-item"><h4>2. union(x, y)：合并两个集合</h4>
-<p>当城市 <code>x</code> 和城市 <code>y</code> 之间有道路时，需要把它们所在的集合合并。</p>
-<ol><li>分别调用 <code>find(x)</code> 和 <code>find(y)</code>，找到两个集合的根节点。</li><li>如果两个根节点相同，说明这两座城市已经连通，不需要再合并。</li><li>如果两个根节点不同，就让 <code>y</code> 所在集合的根节点指向 <code>x</code> 所在集合的根节点，两个集合就合并成了一个集合。</li></ol>
-<p>例如，若 <code>find(1) = 1</code>、<code>find(4) = 0</code>，执行 <code>union(1, 4)</code> 时，只需将 <code>parent[0]</code> 改为 1。原来属于根节点 0 的所有城市，也就随之归入根节点 1 所在的集合。<strong>合并的是两个根节点，而不是直接修改道路两端节点的父指针。</strong></p></div>
-<p>处理完所有道路后，每个集合都有且只有一个根节点。因此，遍历 <code>parent</code> 数组，统计满足 <code>parent[i] == i</code> 的节点数量，就能得到省份数量。</p>
-<p>下面按照题目中的五条道路，逐步演示查找根节点和合并集合的过程。</p>
+<div class="opt-item"><h4>解题思路</h4>
+<ol><li>将每座城市初始化为一个独立的集合。</li><li>遍历所有相连的城市，将它们所在的集合合并。</li><li>统计最终的集合数量，即为省份数量。</li></ol></div>
+<div class="opt-item"><h4>变量定义</h4>
+<dl class="functions variables"><div><dt><code>parent[i]</code></dt><dd>记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</dd></div></dl></div>
+<div class="opt-item"><h4>核心函数</h4>
+<dl class="functions"><div><dt><code>find(x)</code>：查找</dt><dd>沿着父指针向上查找，直到 <code>parent[x] == x</code>，返回根节点。通过比较根节点判断两个节点是否属于同一个集合。</dd></div>
+<div><dt><code>union(x, y)</code>：合并</dt><dd>分别查找两个节点的根节点，若根节点不同，则将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，完成集合合并。</dd></div></dl></div>
+<div class="opt-item"><h4>结果统计</h4><p>每个集合有且仅有一个根节点，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
