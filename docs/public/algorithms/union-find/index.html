@@ -235,8 +235,8 @@ class Solution:
 </section>
 <section id="optimizations"><h4>思考</h4>
 <ul class="opt-questions">
-<li>第 3 步的 <code>find(4)</code> 已经走过 <code>4 → 0 → 1</code>。第 4 步再查 4，还需要经过 0 吗？</li>
-<li>前四次合并让树长到了五层，从 4 到根要走四步。能在合并时换个方向，让树保持矮一些吗？</li>
+<li>当树的高度越来越大时，<code>find(x)</code> 就需要经过更多的节点才能找到根节点。那么，能不能在查找的过程中缩短节点到根节点的路径，让下一次查找更快呢？</li>
+<li>如果每次合并都不考虑两棵树的高度，树就可能越来越高。那么，能不能在合并时合理选择根节点，尽量避免树的高度增加呢？</li>
 </ul>
 </section>
 </section>
