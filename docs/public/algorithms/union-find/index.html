@@ -14,7 +14,7 @@ main>section{padding-block:48px;border-bottom:1px solid var(--line)}main section
 .performance h4{color:var(--ink);font-size:1.02rem}
 .performance .cost-scope{margin-top:7px}
 .costs{margin-top:8px}.costs div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:3px 0}.costs dt{font-weight:650;color:var(--green)}.costs dd{max-width:37em}.cost-scope{margin-top:16px;color:var(--muted);font-size:.88rem}.cost-scope+.costs{margin-top:6px}
-.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:.86rem}.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}
+.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:1.08rem;cursor:pointer}.refcode summary h4{display:inline;margin:0;color:var(--ink)}.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}
 pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:auto;background:var(--wash);font-size:.81rem;line-height:1.65}
 .walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
 .controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
@@ -194,8 +194,7 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 数组，本步改变的值显示为旧值到新值"><tbody><tr data-role="parents"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <section class="code-reference" id="basic-code" aria-labelledby="basic-code-title">
-<h4 id="basic-code-title">参考代码</h4>
-<details data-role="code" class="refcode"><summary>Python</summary><pre><code data-role="source">class UnionFind:
+<details data-role="code" class="refcode"><summary><h4 id="basic-code-title">参考代码</h4></summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
 
@@ -251,8 +250,7 @@ class Solution:
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 和 rank 数组，每列对应同一座城市，变动项显示旧值和新值"><tbody><tr data-role="parents"></tr><tr data-role="ranks"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <section class="code-reference" id="optimized-code" aria-labelledby="optimized-code-title">
-<h4 id="optimized-code-title">参考代码</h4>
-<details data-role="code" class="refcode"><summary>Python</summary><pre><code data-role="source">class UnionFind:
+<details data-role="code" class="refcode"><summary><h4 id="optimized-code-title">参考代码</h4></summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
         self.rank = [0] * n
