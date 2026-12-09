@@ -177,7 +177,6 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <p>先定义如下变量：</p>
 <dl class="functions variables">
 <div><dt><code>parent[i]</code></dt><dd>记录城市 <code>i</code> 的父节点编号。初始化时，每座城市都指向自己，即 <code>parent[i] = i</code>。</dd></div>
-<div><dt><code>count</code></dt><dd>记录当前的集合数，初始为 6。每合并两个不同的集合就减 1。</dd></div>
 </dl>
 <p>基础版执行 <code>union(x, y)</code> 时，如果两个集合不同，就让 <code>y</code> 所在树的根指向 <code>x</code> 所在树的根。</p>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
@@ -190,7 +189,6 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 <details data-role="code" class="refcode"><summary>Python</summary><pre><code data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
-        self.count = n
 
     def find(self, x):
         while x != self.parent[x]:
@@ -201,10 +199,8 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
         ra = self.find(a)
         rb = self.find(b)
         if ra == rb:
-            return False
+            return
         self.parent[rb] = ra
-        self.count -= 1
-        return True
 
 
 class Solution:
@@ -216,13 +212,15 @@ class Solution:
             for i in range(j):
                 if isConnected[i][j]:
                     uf.union(i, j)
-        return uf.count</code></pre></details>
+
+        # 每个省对应一个根节点
+        return sum(uf.parent[i] == i for i in range(n))</code></pre></details>
 </section>
 <section class="performance" aria-labelledby="basic-performance">
 <h4 id="basic-performance">性能分析</h4>
 <p class="cost-scope">设有 <var>n</var> 座城市、<var>m</var> 条道路。两版都按给定的道路列表分析，力扣原题扫描连接矩阵还需 O(n²) 时间。</p>
 <dl class="costs">
-<div><dt>时间复杂度</dt><dd><strong>O(n + mn)</strong>。初始化需要 O(n)。树退化成链时，每处理一条道路，两次查找合计最坏需要 O(n)。</dd></div>
+<div><dt>时间复杂度</dt><dd><strong>O(n + mn)</strong>。初始化和最后统计根节点各需要 O(n)。树退化成链时，每处理一条道路，两次查找合计最坏需要 O(n)。</dd></div>
 <div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。数组 <code>parent</code> 为每座城市保存一个父节点编号。</dd></div>
 </dl>
 </section>
