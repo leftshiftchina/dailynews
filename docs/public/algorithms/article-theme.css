@@ -156,3 +156,18 @@ h4,.method>.opt-item>h4,.refcode summary h4,.performance h4{font-size:17px;font-
   .exercise-no{font-size:13px}
   .exercise-title{font-size:15px}
 }
+
+/* Inline code in article prose */
+main code:not(pre code, .walk code, .exercise-list code, .sw-practice code){
+  font-family:"JetBrains Mono Variable","JetBrains Mono","Algorithm Noto Sans SC","Noto Sans SC Variable","Noto Sans CJK SC","SFMono-Regular",Consolas,"Liberation Mono",monospace;
+  font-size:.875em;
+  font-synthesis:none;
+  color:var(--green);
+  background:#f6f8fa;
+  border-radius:4px;
+  padding:.12em .35em;
+  letter-spacing:normal;
+  -webkit-box-decoration-break:clone;
+  box-decoration-break:clone;
+  overflow-wrap:anywhere;
+}
