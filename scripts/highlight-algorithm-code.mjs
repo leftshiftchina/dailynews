@@ -5,10 +5,13 @@ import { createHighlighter } from 'shiki'
 const root = resolve('docs/.vitepress/dist/algorithms')
 const pages = ['sliding-window', 'union-find']
 const highlighter = await createHighlighter({ themes: ['github-light'], langs: ['python'] })
-const decode = (value) => value.replace(/&(?:lt|gt|amp|quot|apos|#39|#x27);/g, entity => ({
-  '&lt;': '<', '&gt;': '>', '&amp;': '&', '&quot;': '"',
-  '&apos;': "'", '&#39;': "'", '&#x27;': "'",
-})[entity])
+const entities = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
+const decode = value => value.replace(/&(#(?:x[\da-f]+|\d+)|lt|gt|amp|quot|apos);/gi, (entity, key) => {
+  if (key[0] !== '#') return entities[key.toLowerCase()] ?? entity
+  const hex = key[1].toLowerCase() === 'x'
+  const cp = Number.parseInt(key.slice(hex ? 2 : 1), hex ? 16 : 10)
+  return cp >= 0 && cp <= 0x10ffff ? String.fromCodePoint(cp) : entity
+})
 
 try {
   for (const page of pages) {
