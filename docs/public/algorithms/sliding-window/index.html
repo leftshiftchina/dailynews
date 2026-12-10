@@ -1,0 +1,311 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#fbfaf5"><title>滑动窗口：定长与不定长算法模板</title><style>
+:root{--paper:#fbfaf5;--sheet:#fffefa;--ink:#203b32;--muted:#56685e;--green:#22694e;--line:#d3dbce;--wash:#eff4ea;--warm:#995126;--pale:#f9ecdc;--mono:"SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC",monospace;--serif:"Songti SC","STSong","Noto Serif CJK SC",serif;font:17px/1.85 "PingFang SC","Microsoft YaHei","Noto Sans CJK SC",system-ui,sans-serif;color:var(--ink);background:var(--paper)}
+*{box-sizing:border-box}body,h1,h2,h3,h4,p,figure,ul,dl,dt,dd{margin:0}a{color:var(--green);text-underline-offset:4px}button,summary{font:inherit;color:inherit;cursor:pointer;touch-action:manipulation}button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #b66a39;outline-offset:4px}button:disabled{opacity:.38;cursor:default}code,pre,.number{font-family:var(--mono);font-size:.91em}h1,h2,h3,h4{line-height:1.37}h1,h2{font-family:var(--serif);color:#173c2f}#intro>h2{font-size:clamp(37px,5vw,56px);letter-spacing:.04em;margin-bottom:22px}.road-pairs{color:var(--green);font-family:var(--mono);font-size:.93em}.road-pairs span{white-space:nowrap}h2{font-size:clamp(27px,3.25vw,39px);letter-spacing:.015em;margin-bottom:18px}h3{font-size:1.12rem}.wrap{width:min(100% - 72px,840px);margin-inline:auto}.mast{border-bottom:1px solid var(--line)}.bar{height:60px;display:flex;align-items:center;justify-content:space-between;gap:18px}.brand{font-weight:700;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;gap:9px}.brand svg{height:25px;width:29px}.bar a:hover{text-decoration:underline}
+main>section{padding-block:48px;border-bottom:1px solid var(--line)}main section[id],main .performance h4[id]{scroll-margin-top:var(--anchor-offset,16px)}main>#intro{padding-top:45px}main>section>p,.method>p,.opt-item>p{max-width:43em}section p+p{margin-top:12px}#intro .lead{font-size:1.08rem}.functions{margin-top:22px}.functions div{display:grid;grid-template-columns:minmax(112px,7.5em) 1fr;gap:10px;padding-block:5px}.functions dt{color:var(--green);font-weight:650}#basic .variables{margin:6px 0 14px}
+.method{margin-top:clamp(30px,4vw,46px)}.method+.method{border-top:1px solid var(--line);padding-top:clamp(26px,3vw,38px)}
+.method>h3{font-family:var(--serif);font-size:clamp(21px,2.35vw,29px);color:#173c2f;margin-bottom:14px}
+#optimizations{margin-top:25px}#optimizations>h4{font-size:1.08rem;color:var(--ink);margin-bottom:8px}
+.performance{margin-top:22px;padding:16px 20px;background:var(--wash);border-inline-start:3px solid #97b49e;border-radius:0 6px 6px 0}
+.performance h4{color:var(--ink);font-size:1.02rem}
+.performance .cost-scope{margin-top:7px}
+.costs{margin-top:8px}.costs div{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:12px;padding:3px 0}.costs dt{font-weight:650;color:var(--green)}.costs dd{max-width:37em}.cost-scope{margin-top:16px;color:var(--muted);font-size:.88rem}.cost-scope+.costs{margin-top:6px}
+.problem-header{display:flex;gap:15px 24px;align-items:baseline;flex-wrap:wrap;margin-bottom:18px}.problem-header h2{margin:0}.problem-header a{font-size:.8rem}.sample{margin:20px 0 0}.sample svg{display:block;width:100%;max-width:520px;height:auto;margin:0 auto}.sample figcaption{margin-top:12px;text-align:center;font-size:.87rem;color:var(--muted)}.sample figcaption strong{color:var(--ink)}.refcode summary{display:list-item;color:var(--green);width:fit-content;font-size:1.08rem;cursor:pointer}.refcode summary h4{display:inline;margin:0;color:var(--ink)}.refcode p{margin:7px 0;color:var(--muted);font-size:.85rem}
+pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:auto;background:var(--wash);font-size:.81rem;line-height:1.65}
+.walk{background:var(--sheet);border:1px solid #bcccbf;border-radius:12px;margin-top:23px;overflow:hidden}.walk-top{display:flex;align-items:center;justify-content:space-between;gap:12px 22px;flex-wrap:wrap;padding:15px 22px;border-bottom:1px solid var(--line)}.walk-title{font-size:1rem;font-weight:650}.walk-top small{margin-left:10px;font:500 .75rem var(--mono);color:var(--muted);white-space:nowrap}
+.controls{display:flex;gap:8px;align-items:center}.controls button{font-size:.81rem;padding:6px 12px;line-height:1.5;min-height:36px;border:1px solid #becabc;border-radius:6px;background:var(--sheet)}.controls [data-control=next]{background:var(--green);color:white;border-color:var(--green)}.controls [data-control=reset]{border-color:transparent;background:none;color:var(--muted);padding-inline:4px}
+.diagram{background:#f5f8ee;border-bottom:1px solid var(--line);padding:14px 20px 10px}.diagram figcaption{display:flex;flex-wrap:wrap;gap:5px 16px;align-items:baseline;font-size:.76rem;color:var(--muted)}.diagram figcaption strong{font-size:.86rem;color:var(--ink)}.diagram svg{display:block;width:100%;height:290px}.diagram-key{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 18px;font-size:.72rem;color:var(--muted);line-height:1.45}.dot,.rim,.stroke{display:inline-block;margin-right:5px;vertical-align:1px}.dot,.rim{width:8px;height:8px;border-radius:50%}.dot{background:#24795c}.rim{border:1.5px solid #b3542c}.stroke{vertical-align:4px;width:15px;height:2px;background:#b3542c}
+.sr-only{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.walk-title{font-weight:650;color:var(--green)}.walk-details{padding:18px 24px 20px}.state table{width:100%;border-collapse:collapse;table-layout:fixed;text-align:center;font:550 .92rem/1.6 var(--mono);font-variant-numeric:tabular-nums}.state th,.state td{padding:6px 2px;border-bottom:1px solid var(--line)}.state th{font-weight:500}.state th:first-child{width:6.8em;text-align:left}.state td{white-space:nowrap}.state .diff{color:#82401f;background:#f8e6d2}.state .diff .was{font-weight:450;color:#70543b}.state .arrow{padding:0 .16em}.state .now{font-weight:750}.state .nonroot{color:#79847c}.outcome{margin-top:15px;font-size:.96rem;line-height:1.65}.outcome output{font-weight:750;color:var(--green)}.code-reference{margin-top:23px}.code-reference h4{font-size:1.08rem;margin-bottom:5px}
+.opt-questions{max-width:43em;padding-inline-start:1.4em}.opt-questions li+li{margin-top:8px}.opt-item{margin:26px 0 0}.opt-item h4{font-size:1.08rem;margin-bottom:8px}
+
+.exercise-list{list-style:none;margin-top:17px;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(4,auto);grid-auto-flow:column;column-gap:26px}.exercise-list li{min-width:0;display:flex;border-bottom:1px solid var(--line)}.exercise-list li:nth-child(4n+1){border-top:2px solid var(--green)}.exercise-list a{display:grid;grid-template-columns:4ch minmax(0,1fr) 13px;gap:10px;align-items:baseline;width:100%;padding:13px 0;color:var(--ink);text-decoration:none;line-height:1.5}.exercise-no{color:var(--green);font:550 .78rem/1.5 var(--mono)}.exercise-title{font-size:.87rem;font-weight:650}.exercise-arrow{display:block;width:12px;height:12px;align-self:start;margin-top:5px;color:var(--green)}.exercise-list a:hover .exercise-title,.exercise-list a:focus-visible .exercise-title{text-decoration:underline}
+@media(max-width:820px){.exercise-list{display:block;border-top:2px solid var(--green)}.exercise-list li:nth-child(4n+1){border-top:0}.exercise-list a{min-height:44px;padding:11px 1px;align-items:center}.exercise-arrow{align-self:center;margin-top:0}}
+.foot{padding:18px 0 32px;font-size:.8rem}
+@media(max-width:640px){:root{font-size:16px;line-height:1.8}.wrap{width:calc(100% - 38px)}.bar{height:50px}.brand{font-size:.88rem}main>section{padding-block:34px}main>#intro{padding-top:29px}#intro>h2{font-size:35px;margin-bottom:14px}h2{font-size:26px;margin-bottom:13px}.functions{margin-top:15px}.functions div{grid-template-columns:90px 1fr;gap:7px}.problem-header{gap:6px 12px;margin-bottom:13px}.sample{margin-top:14px}.sample figcaption{text-align:left}.walk{margin-top:16px}.walk-top{padding:12px;gap:8px}.walk-title{font-size:.95rem}.walk-top small{margin-left:5px}.controls{gap:4px}.controls button{padding:4px 8px;min-height:32px;font-size:.77rem}.diagram{padding:10px 10px 9px}.diagram figcaption{gap:3px 10px}.diagram svg{height:254px}.diagram-key{gap:3px 10px;font-size:.68rem}.walk-details{padding:13px 12px 16px}.state th:first-child{width:4.5em}.state th,.state td{padding:6px 1px}.state table{font-size:.82rem}.state .arrow{padding:0 .02em}.opt-item{margin-top:22px}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.partition-figure{width:min(100%,420px);margin:17px 0 20px}
+.partition-figure svg{display:block;width:100%;height:auto}
+.partition-figure circle{fill:#f1f6ed;stroke:#688b77;stroke-width:1.6;vector-effect:non-scaling-stroke}
+.partition-figure text{fill:var(--ink);font:600 20px var(--mono);text-anchor:middle;dominant-baseline:central}
+
+/* Function calls follow the order of evaluation, one complete road per click. */
+.walk-top .walk-title{font-family:inherit;font-size:1rem}
+.call-trace{padding:11px 22px 12px;display:grid;grid-template-columns:4.8em minmax(0,1fr);align-items:start;gap:0 7px;background:#fbfcf7;border-bottom:1px solid var(--line);font-size:.86rem;line-height:1.55}
+.call-trace[hidden]{display:none}
+.trace-label{color:var(--muted);font-size:.8rem;padding-top:2px}
+.call-tree,.call-tree ol{list-style:none;padding:0;margin:0}
+.call-tree code{font-size:.94rem;line-height:1.5;font-variant-numeric:tabular-nums;white-space:nowrap}
+.call-tree .trace-entry{color:var(--green);font-weight:680}
+.call-tree ol{margin:.15em 0 0 .6em}
+.call-child{position:relative;display:flex;align-items:baseline;min-height:1.55em;padding-left:1.3em}
+.call-child::before,.call-child::after{content:"";position:absolute;left:0;border-color:#9caf9f;border-style:solid;border-width:0}
+.call-child::before{top:0;bottom:0;border-left-width:1px}
+.call-child:last-child::before{bottom:50%}
+.call-child::after{width:.87em;top:50%;border-top-width:1px}
+.trace-return{color:var(--green);font-weight:650;margin-left:.04em}
+.call-trace[data-animate] .trace-entry,.call-trace[data-animate] .call-child,.call-trace[data-animate] .trace-return{animation:uf-call-arrive 155ms ease-out backwards}
+.call-trace[data-animate] .call-child:first-child{animation-delay:220ms}
+.call-trace[data-animate] .call-child:first-child .trace-return{animation-delay:450ms}
+.call-trace[data-animate] .call-child:last-child{animation-delay:720ms}
+.call-trace[data-animate] .call-child:last-child .trace-return{animation-delay:960ms}
+@keyframes uf-call-arrive{from{opacity:0;transform:translateY(2px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.call-trace[data-animate] *{animation:none!important}}
+@media(max-width:640px){.walk-top .walk-title{font-size:.95rem}.call-trace{padding:9px 12px;grid-template-columns:4.5em minmax(0,1fr)}.call-tree code{font-size:.84rem}.trace-label{font-size:.76rem}}
+
+
+/* The same navigation serves the desktop reading rail and the mobile disclosure. */
+.chapter-shell{width:min(calc(100% - 64px),1100px);display:grid;grid-template-columns:minmax(186px,228px) minmax(0,840px);justify-content:space-between;column-gap:40px;margin-inline:auto}
+.chapter-shell>main.wrap{width:100%;margin:0;min-width:0}
+.chapter-toc{position:sticky;top:24px;align-self:start;margin-top:47px;max-height:calc(100vh - 48px);overflow-y:auto}
+.chapter-caption{margin:0 0 9px 12px;color:var(--muted);font-size:.78rem;font-weight:650}
+.chapter-links,.chapter-links ul{list-style:none;margin:0;padding:0;border-inline-start:1px solid var(--line)}
+.chapter-links ul{margin:2px 0 5px 12px}.chapter-links>li>a{font-weight:650}.chapter-links ul a{font-size:.81rem}
+.chapter-links a{border-inline-start:2px solid transparent;margin-inline-start:-1px;display:block;padding:6px 10px 6px 12px;color:var(--muted);font-size:.87rem;text-decoration:none;line-height:1.55}
+.chapter-links a[aria-current="location"]{border-inline-start-color:var(--green);background:var(--wash);color:var(--green);font-weight:650}
+.chapter-links a:hover{background:var(--wash);color:var(--green)}
+.chapter-links a:focus-visible{outline-offset:-3px}
+.chapter-toggle{display:none}
+@media(min-width:1001px){.mast .bar{width:min(calc(100% - 64px),1100px)}}
+@media(max-width:1000px){
+  .chapter-shell{display:block;width:min(calc(100% - 72px),840px)}
+  .chapter-toc{position:static;max-height:none;margin-top:14px}
+  .toc-ready .mast{position:sticky;top:0;z-index:5;background:var(--paper)}
+  .toc-ready .chapter-toggle{display:inline-flex;align-items:center;gap:7px;min-height:38px;padding:2px 11px;border:1px solid #bac9bb;border-radius:6px;background:var(--sheet);color:var(--green);font-size:.84rem;font-weight:600}
+  .chapter-toggle svg{width:16px;height:16px;flex:none}
+  .toc-ready .chapter-toc{display:none}
+  .toc-ready .chapter-toc.is-open{display:block;position:fixed;z-index:6;top:calc(var(--chapter-mast-height,60px) + 5px);left:max(13px,calc((100vw - min(100vw - 72px,840px)) / 2));margin:0;padding:12px 9px 9px;width:min(254px,calc(100vw - 26px));max-height:calc(100vh - var(--chapter-mast-height,60px) - 18px);max-height:calc(100dvh - var(--chapter-mast-height,60px) - 18px);overflow:auto;overscroll-behavior:contain;border:1px solid #becdbf;border-radius:8px;background:var(--sheet);box-shadow:0 5px 18px #203b321c}
+  .chapter-links a{min-height:43px;padding-block:10px}
+  .toc-ready{--anchor-offset:calc(var(--chapter-mast-height,60px) + 7px)}
+}
+@media(max-width:640px){
+  .chapter-shell{width:calc(100% - 38px)}
+  .toc-ready .chapter-toc.is-open{left:19px}
+  .toc-ready .chapter-toggle{min-height:36px}
+}
+@media print{
+  .chapter-toc,.chapter-toggle{display:none!important}
+  .chapter-shell{display:block;width:100%}
+  .toc-ready .mast{position:static}
+}
+
+
+
+/* Simple article formatting: headings, lists, bold text and dividers. */
+.method>.opt-item{margin-top:0}
+.method>h3{margin-bottom:22px}
+.method>.opt-item>h4{margin-bottom:10px}
+.method>.opt-item>ol,.method .plain-definitions{margin:0;padding-inline-start:1.5em}
+.method>.opt-item>ol>li+li,.method .plain-definitions>li+li{margin-top:4px}
+.method-rule{border:0;border-top:1px solid var(--line);margin:23px 0}
+.method .plain-functions>p{margin:0;max-width:43em}
+.method .plain-functions>p+p{margin-top:5px}
+.method .plain-functions>p:nth-child(3){margin-top:17px}
+.method>.walk{margin-top:26px}
+@media(max-width:640px){.method-rule{margin:19px 0}.method>h3{margin-bottom:18px}.method>.walk{margin-top:22px}}
+
+
+.article-switch{display:flex;align-items:center;gap:8px;font-size:.83rem;white-space:nowrap}.article-switch select{font:inherit;color:var(--ink);background:var(--sheet);border:1px solid var(--line);border-radius:5px;padding:5px 7px;max-width:140px}.article-switch select:focus-visible{outline:2px solid var(--green)}@media(max-width:640px){.bar{gap:8px}.article-switch{font-size:.78rem}.article-switch select{max-width:108px}.article-switch span{display:none}}
+.sw-demo .diagram svg{height:auto;min-height:105px;max-height:160px}.sw-state{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 18px;font-size:.88rem}.sw-state div{overflow-wrap:anywhere}.sw-state code{font-weight:650;color:var(--green)}.sw-demo .outcome{margin-top:12px}.method>.opt-item>p+p{margin-top:9px}.method>p+ .opt-item{margin-top:22px}.practice-heading{margin-top:22px}.sw-practice{list-style:none;padding:0;margin-top:10px}.sw-practice li{border-bottom:1px solid var(--line)}.sw-practice a{display:block;padding:10px 0;text-decoration:none;color:var(--ink)}.sw-practice code{display:inline-block;min-width:4.5ch;color:var(--green)}.sw-practice span{color:var(--green)}.sw-practice a:hover{text-decoration:underline}@media(max-width:640px){.sw-state{gap:4px 10px;font-size:.82rem}.sw-demo .diagram svg{min-height:90px}}</style></head><body><header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="#intro"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><label class="article-switch"><span>算法文章</span><select aria-label="切换算法文章" onchange="location.href=this.value"><option value="../union-find/">并查集</option><option value="../sliding-window/" selected>滑动窗口</option></select></label></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
+<section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>例如数组 <code>[2, 3, 1, 5, 4, 2, 6]</code>，若要计算每个长度为 3 的连续子数组的元素和，窗口从左向右移动时，相邻窗口有两个元素是相同的。因此不需要重新求和，只要减去移出的元素，再加上移入的元素。</p><div class="walk sw-demo" id="intro-demo" aria-label="长度为 3 的窗口"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>长度为 3 的窗口</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
+<section id="templates"><h2>算法模板</h2>
+<section class="method" id="fixed-template"><h3>定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>保持窗口长度为 <code>k</code>，通过增量更新维护窗口状态，而不是每次重新遍历窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>右指针向右移动，将新元素加入窗口。</li><li>如果窗口长度超过 <code>k</code>，移除最左侧元素并移动左指针。</li><li>窗口长度等于 <code>k</code> 时，根据窗口状态更新答案。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p>下面是逻辑模板，注释处需要根据具体题目维护元素和、字符频次等状态。</p><pre><code>left = 0
+for right in range(len(nums)):
+    # 加入 nums[right]，更新窗口状态
+    if right - left + 1 &gt; k:
+        # 移除 nums[left]，更新窗口状态
+        left += 1
+    if right - left + 1 == k:
+        # 根据窗口状态更新答案
+        pass</code></pre></div></section>
+<section class="method" id="variable-template"><h3>不定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>窗口大小不固定，右指针负责扩大窗口，左指针根据条件缩小窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>不断扩大窗口，维护窗口内的状态。</li><li>根据题目条件判断是否需要收缩，并移动左指针。</li><li>在适当时机更新答案。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p><strong>求最长合法窗口：</strong>先扩大窗口，不合法时不断收缩，恢复合法后更新答案。</p><pre><code>left = 0
+for right in range(len(nums)):
+    # 加入 nums[right]，更新窗口状态
+    while window_invalid():  # 根据题目定义
+        # 移除 nums[left]，更新窗口状态
+        left += 1
+    # 此时窗口合法，更新最长长度</code></pre><p><strong>求最短合法窗口：</strong>窗口满足条件时，先更新答案，再尝试继续收缩。</p><pre><code>left = 0
+for right in range(len(nums)):
+    # 加入 nums[right]，更新窗口状态
+    while window_valid():  # 根据题目定义
+        # 先更新最短长度
+        # 再移除 nums[left]，更新窗口状态
+        left += 1</code></pre><p>以上为逻辑模板，<code>window_valid()</code> 等条件需要自行实现。统计合法区间数量时，还需根据题意决定计数方式。例如满足条件的所有后缀均合法时，可累加 <code>right - left + 1</code>。</p></div></section></section>
+<section id="problem"><h2>练练手</h2>
+<section class="method" id="fixed"><h3>643. 子数组最大平均数 I</h3><p>给定整数数组和整数 <code>k</code>，求长度恰好为 <code>k</code> 的连续子数组中的最大平均值。</p><p><a href="https://leetcode.cn/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>nums = [1, 12, -5, -6, 50, 3]</code>，<code>k = 4</code>。最大平均值为 <strong>12.75</strong>，对应子数组 <code>[12, -5, -6, 50]</code>。</p>
+<div class="opt-item"><h4>01 解题思路</h4><ol><li>从左向右遍历数组，维护长度为 <code>k</code> 的窗口。</li><li>每次移动时<strong>增量更新窗口元素和</strong>。</li><li>找到最大的窗口元素和，再除以 <code>k</code>。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：窗口的左右边界，均包含在窗口内。</li><li><strong><code>total</code></strong>：当前窗口元素和，初始为 0。</li><li><strong><code>ans</code></strong>：最大窗口元素和，初始为负无穷，避免全负数时出错。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>扩大窗口：</strong>每次将 <code>nums[right]</code> 加入 <code>total</code>。</p><p><strong>收缩窗口：</strong>长度超过 <code>k</code> 时，从 <code>total</code> 中减去 <code>nums[left]</code>，再将 <code>left</code> 加 1。因为右指针每次只移动一步，所以每次最多移除一个元素。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>只有窗口长度等于 <code>k</code> 时才更新 <code>ans</code>。所有窗口的分母相同，因此最大平均值就是 <code>ans / k</code>。</p></div>
+<div class="walk sw-demo" id="fixed-demo" aria-label="定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="fixed-code"><details class="refcode"><summary><h4>参考代码</h4></summary><pre><code>class Solution:
+    def findMaxAverage(self, nums: list[int], k: int) -&gt; float:
+        left = 0
+        total = 0
+        ans = float('-inf')
+
+        for right in range(len(nums)):
+            total += nums[right]
+
+            if right - left + 1 &gt; k:
+                total -= nums[left]
+                left += 1
+
+            if right - left + 1 == k:
+                ans = max(ans, total)
+
+        return ans / k</code></pre></details></section><section class="performance" id="fixed-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>。每个元素最多进入和离开窗口各一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(1)</strong>。只维护边界、元素和与答案。</dd></div></dl></section></section>
+<section class="method" id="variable"><h3>3. 无重复字符的最长子串</h3><p>给定字符串 <code>s</code>，求不含重复字符的最长连续子串的长度。</p><p><a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>s = "abcabcbb"</code>，最长无重复子串可以是 <code>abc</code>，答案为 <strong>3</strong>。</p>
+<div class="opt-item"><h4>01 解题思路</h4><ol><li>不断向右扩大无重复字符的窗口。</li><li>如果新字符已经存在，<strong>移动左边界</strong>直到可以加入新字符。</li><li>统计所有合法窗口的最大长度。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：窗口的左右边界。</li><li><strong><code>seen</code></strong>：保存当前已加入窗口的字符，用于判断重复。</li><li><strong><code>ans</code></strong>：记录最长合法窗口的长度，初始为 0。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>判断重复：</strong>准备加入 <code>s[right]</code> 时，先判断它是否已经存在于 <code>seen</code>。</p><p><strong>收缩窗口：</strong>只要新字符仍在集合中，就移除 <code>s[left]</code> 并右移 <code>left</code>。可能需要移除多个字符。</p><p><strong>扩大窗口：</strong>重复字符被移除后，将新字符加入集合，此时窗口重新合法。先收缩再加入与一般的先加入再收缩思路等价，但集合实现无需记录字符频次。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>每次新字符成功加入后，窗口内没有重复字符，长度为 <code>right - left + 1</code>，用它更新 <code>ans</code>。</p></div>
+<div class="walk sw-demo" id="variable-demo" aria-label="不定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>不定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="variable-code"><details class="refcode"><summary><h4>参考代码</h4></summary><pre><code>class Solution:
+    def lengthOfLongestSubstring(self, s: str) -&gt; int:
+        left = 0
+        seen = set()
+        ans = 0
+
+        for right, ch in enumerate(s):
+            while ch in seen:
+                seen.remove(s[left])
+                left += 1
+
+            seen.add(ch)
+            ans = max(ans, right - left + 1)
+
+        return ans</code></pre></details></section><section class="performance" id="variable-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>（哈希操作均摊 O(1)）。虽然有两层循环，但左右指针都只向右移动，每个字符最多加入和移除一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(min(n, Σ))</strong>。集合最多保存窗口内的不同字符，Σ 为字符集大小。</dd></div></dl></section></section></section>
+<section id="practice"><h2>练习题单</h2><h3 class="practice-heading">定长滑动窗口</h3><ul class="sw-practice"><li><a href="https://leetcode.cn/problems/maximum-average-subarray-i/" target="_blank" rel="noopener noreferrer"><code>643</code> 子数组最大平均数 I <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/maximum-number-of-vowels-in-a-substring-of-given-length/" target="_blank" rel="noopener noreferrer"><code>1456</code> 定长子串中元音的最大数目 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/number-of-sub-arrays-of-size-k-and-average-greater-than-or-equal-to-threshold/" target="_blank" rel="noopener noreferrer"><code>1343</code> 大小为 K 且平均值大于等于阈值的子数组数目 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/permutation-in-string/" target="_blank" rel="noopener noreferrer"><code>567</code> 字符串的排列 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/find-all-anagrams-in-a-string/" target="_blank" rel="noopener noreferrer"><code>438</code> 找到字符串中所有字母异位词 <span aria-hidden="true">↗</span></a></li></ul><h3 class="practice-heading">不定长滑动窗口</h3><ul class="sw-practice"><li><a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener noreferrer"><code>3</code> 无重复字符的最长子串 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/minimum-size-subarray-sum/" target="_blank" rel="noopener noreferrer"><code>209</code> 长度最小的子数组 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/subarray-product-less-than-k/" target="_blank" rel="noopener noreferrer"><code>713</code> 乘积小于 K 的子数组 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/fruit-into-baskets/" target="_blank" rel="noopener noreferrer"><code>904</code> 水果成篮 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/max-consecutive-ones-iii/" target="_blank" rel="noopener noreferrer"><code>1004</code> 最大连续1的个数 III <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/longest-repeating-character-replacement/" target="_blank" rel="noopener noreferrer"><code>424</code> 替换后的最长重复字符 <span aria-hidden="true">↗</span></a></li><li><a href="https://leetcode.cn/problems/minimum-window-substring/" target="_blank" rel="noopener noreferrer"><code>76</code> 最小覆盖子串 <span aria-hidden="true">↗</span></a></li></ul></section></main></div><footer class="wrap foot"><a href="../union-find/">← 并查集</a></footer><script>
+(() => {
+const fixedFrames=(a,k)=>{
+ let l=0,total=0,best=-Infinity,frames=[{l:0,r:-1,total:0,best:null,msg:'初始化空窗口。'}];
+ for(let r=0;r<a.length;r++){
+ total+=a[r]; if(r-l+1>k){let old=a[l];total-=old;l++;frames.push({l,r,total,best:Math.max(best,total),msg:'加入 '+a[r]+'，移除 '+old+'，窗口和更新为 '+total+'。'});best=Math.max(best,total);}
+ else {if(r-l+1===k)best=Math.max(best,total);frames.push({l,r,total,best:Number.isFinite(best)?best:null,msg:'加入 '+a[r]+'，当前窗口和为 '+total+(r-l+1===k?'，更新最大和。':'，窗口尚未达到指定长度。')});}
+ }return frames;
+};
+const variableFrames=a=>{
+ let l=0,best=0,seen=new Set(),f=[{l:0,r:-1,seen:[],best:0,msg:'初始化空窗口。'}];
+ for(let r=0;r<a.length;r++){
+ const ch=a[r];
+ while(seen.has(ch)){
+ f.push({l,r:r-1,pending:r,seen:[...seen],best,msg:'待加入 '+ch+' 已存在，先移除左侧 '+a[l]+'。'});
+ seen.delete(a[l++]);
+ }
+ seen.add(ch);best=Math.max(best,r-l+1);
+ f.push({l,r,seen:[...seen],best,msg:'加入 '+ch+'，窗口合法，更新最长长度。'});
+ }return f;
+};
+const bind=(id,a,frames,k)=>{
+ const root=document.getElementById(id),q=s=>root.querySelector(s);let step=0;
+ const render=()=>{
+ const f=frames[step],svg=q('[data-array]'),w=44,start=12,W=a.length*w+24;
+ svg.setAttribute('viewBox','0 0 '+W+' 116');
+ let html='';
+ if(f.r>=f.l)html+='<rect x="'+(start+f.l*w-3)+'" y="23" width="'+((f.r-f.l+1)*w)+'" height="48" rx="5" fill="#eaf2e6" stroke="#688b77" stroke-width="2"/>';
+ a.forEach((v,i)=>{let x=start+i*w;html+='<rect x="'+x+'" y="27" width="38" height="40" rx="3" fill="'+(i===f.pending?'#f9ecdc':'none')+'" stroke="'+(i===f.pending?'#995126':'#a1ada3')+'"/><text x="'+(x+19)+'" y="51" text-anchor="middle" font-size="17" fill="#203b32">'+v+'</text><text x="'+(x+19)+'" y="16" text-anchor="middle" font-size="11" fill="#56685e">'+i+'</text>';});
+ if(f.l<a.length)html+='<text x="'+(start+f.l*w+19)+'" y="88" text-anchor="middle" font-size="12" fill="#22694e">left</text>';
+ const rr=f.pending??f.r;if(rr>=0)html+='<text x="'+(start+rr*w+19)+'" y="105" text-anchor="middle" font-size="12" fill="#995126">right</text>';
+ svg.innerHTML=html;
+ q('[data-title]').textContent=step===0?'初始化':step===frames.length-1?'遍历结束':'窗口移动';
+ q('[data-counter]').textContent=step+' / '+(frames.length-1);
+ const pairs=[['left',f.l],['right',rr],['窗口',a.slice(f.l,f.r+1).join(k?', ':'')||'空']];
+ if(k)pairs.push(['total',f.total],['最大窗口和',f.best??'—'],['最大平均值',f.best==null?'—':f.best/k]);
+ else pairs.push(['seen','{'+f.seen.join(', ')+'}'],['ans',f.best]);
+ const state=q('[data-state]');state.replaceChildren(...pairs.map(([key,value])=>{const d=document.createElement('div'),v=document.createElement('code');v.textContent=value;d.append(key+'：',v);return d;}));
+ q('[data-msg]').textContent=f.msg;
+ q('[data-prev]').disabled=step===0;q('[data-next]').disabled=step===frames.length-1;
+ };
+ q('[data-reset]').onclick=()=>{step=0;render()};q('[data-prev]').onclick=()=>{step=Math.max(0,step-1);render()};q('[data-next]').onclick=()=>{step=Math.min(frames.length-1,step+1);render()};render();
+};
+const intro=[2,3,1,5,4,2,6],fixed=[1,12,-5,-6,50,3],variable=[...'abcabcbb'];
+bind('intro-demo',intro,fixedFrames(intro,3),3);
+bind('fixed-demo',fixed,fixedFrames(fixed,4),4);
+bind('variable-demo',variable,variableFrames(variable));
+})();
+</script><script>
+(() => {
+  const nav = document.getElementById('chapter-navigation');
+  const toggle = document.getElementById('chapter-toggle');
+  const mast = document.querySelector('.mast');
+  const narrow = window.matchMedia('(max-width:1000px)');
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let frame = 0;
+  const setCurrent = index => links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  function updateCurrent() {
+    frame = 0;
+    const cutoff = (narrow.matches ? mast.offsetHeight : 0) + 24;
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (section && section.getBoundingClientRect().top <= cutoff) index = i;
+    });
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
+      // A short section near the footer may reach the scroll limit before its anchor reaches the top.
+      const target = links.findIndex(link => link.hash === location.hash);
+      index = target >= 0 && sections[target].getBoundingClientRect().top >= 0 ? target : links.length - 1;
+    }
+    setCurrent(index);
+  }
+  function revealReference(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (target && target.classList.contains('code-reference')) {
+      target.querySelector('details').open = true;
+    }
+  }
+  function requestUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateCurrent);
+  }
+  function setOpen(open, restoreFocus = false) {
+    open = Boolean(open && narrow.matches);
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) (nav.querySelector('[aria-current="location"]') || links[0]).focus({preventScroll:true});
+    else if (restoreFocus && narrow.matches) toggle.focus({preventScroll:true});
+  }
+  function resize() {
+    document.documentElement.style.setProperty('--chapter-mast-height', mast.offsetHeight + 'px');
+    requestUpdate();
+  }
+  document.documentElement.classList.add('toc-ready');
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true', true));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const section = sections[links.indexOf(link)];
+    revealReference(link.hash);
+    setOpen(false);
+    if (section) {
+      const heading = section.querySelector('h2,h3,h4') || section;
+      heading.tabIndex = -1;
+      // Let the native link first scroll to the target and update browser history.
+      requestAnimationFrame(() => heading.focus({preventScroll:true}));
+    }
+    requestUpdate();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false, nav.contains(document.activeElement));
+  });
+  document.addEventListener('focusin', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false);
+  });
+  const adapt = () => {
+    setOpen(false, narrow.matches && nav.contains(document.activeElement));
+    resize();
+  };
+  if (narrow.addEventListener) narrow.addEventListener('change', adapt);
+  else narrow.addListener(adapt);
+  window.addEventListener('scroll', requestUpdate, {passive:true});
+  window.addEventListener('resize', resize);
+  window.addEventListener('hashchange', () => {
+    revealReference(location.hash);
+    requestUpdate();
+  });
+  revealReference(location.hash);
+  resize();
+  updateCurrent();
+})();
+</script></body></html>
