@@ -188,17 +188,17 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 </g></svg>
 <figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure>
 <section class="method" id="basic"><h3>基础解法</h3>
-<div class="opt-item method-steps"><h4>1. 解题思路</h4>
+<div class="opt-item method-steps"><h4>01 解题思路</h4>
 <ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，将它们所在的<strong>集合合并</strong>。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
 <hr class="method-rule">
-<div class="opt-item method-vars"><h4>2. 变量定义</h4>
+<div class="opt-item method-vars"><h4>02 变量定义</h4>
 <ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li></ul></div>
 <hr class="method-rule">
-<div class="opt-item method-functions"><h4>3. 核心函数</h4>
+<div class="opt-item method-functions"><h4>03 核心函数</h4>
 <div class="plain-functions"><p><strong><code>find(x)</code> — 查找</strong></p><p>沿着父指针向上查找，直到 <code>parent[x] == x</code>，<strong>返回根节点</strong>。通过比较根节点判断两个节点是否属于同一个集合。</p>
 <p><strong><code>union(x, y)</code> — 合并</strong></p><p>分别查找两个节点的根节点，<strong>若根节点不同</strong>，则将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，完成集合合并。</p></div></div>
 <hr class="method-rule">
-<div class="opt-item method-result"><h4>4. 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
@@ -251,18 +251,18 @@ class Solution:
 </section>
 </section>
 <section class="method" id="optimized"><h3>优化解法</h3>
-<div class="opt-item method-steps"><h4>1. 解题思路</h4>
+<div class="opt-item method-steps"><h4>01 解题思路</h4>
 <ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，利用<strong>路径压缩</strong>加快根节点的查找，通过<strong>按秩合并</strong>控制树的高度。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
 <hr class="method-rule">
-<div class="opt-item method-vars"><h4>2. 变量定义</h4>
+<div class="opt-item method-vars"><h4>02 变量定义</h4>
 <ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li>
 <li><strong><code>rank[i]</code></strong>：记录以节点 <code>i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</li></ul></div>
 <hr class="method-rule">
-<div class="opt-item method-functions"><h4>3. 核心函数</h4>
+<div class="opt-item method-functions"><h4>03 核心函数</h4>
 <div class="plain-functions"><p><strong><code>find(x)</code> — 路径压缩</strong></p><p>递归查找根节点，在递归返回时<strong>将查找路径上的节点直接指向根节点</strong>，使后续查找可以跳过中间节点。</p>
 <p><strong><code>union(x, y)</code> — 按秩合并</strong></p><p>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，<strong>将低秩的根节点指向高秩的根节点</strong>；若秩相同，将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，并将新根节点的秩加 1。</p></div></div>
 <hr class="method-rule">
-<div class="opt-item method-result"><h4>4. 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
