@@ -111,11 +111,13 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 /* Consistent type family; reserve monospace for actual code and variable names. */
 h1,h2,h3,h4{font-family:var(--sans)}h1,h2,h3{font-weight:700}h4,.method>.opt-item>h4,.refcode summary h4{font-weight:600}strong{font-weight:600}.chapter-links a,.controls button,.chapter-toggle,.article-switch select{font-weight:500}.chapter-links a[aria-current="location"]{font-weight:600}.sw-demo svg{font-family:var(--sans)}.sw-demo svg text{font-family:inherit;font-variant-numeric:tabular-nums}.sw-state code,.sw-practice code{font-family:var(--sans);font-variant-numeric:tabular-nums}.sw-state code{font-weight:500}
 @media(max-width:640px){.bar{gap:7px}.brand{gap:5px;white-space:nowrap}.brand svg{width:22px;height:22px;flex:none}.article-switch select{max-width:96px}.toc-ready .chapter-toggle{padding-inline:8px}}</style></head><body><header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a><label class="article-switch"><span>算法文章</span><select aria-label="切换算法文章" onchange="location.href=this.value"><option value="../">算法首页</option><option value="../mock-exam/">真题模拟</option><option value="../union-find/">并查集</option><option value="../sliding-window/" selected>滑动窗口</option></select></label></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
-<section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>例如数组 <code>[2, 3, 1, 5, 4, 2, 6]</code>，若要计算每个长度为 3 的连续子数组的元素和，窗口从左向右移动时，相邻窗口有两个元素是相同的。因此不需要重新求和，只要减去移出的元素，再加上移入的元素。</p><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
+<section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
 <section id="templates"><h2>算法模板</h2>
-<section class="method" id="fixed-template"><h3>定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>窗口长度达到 <code>k</code> 时计算结果，再移除左侧元素，为下一次滑动做准备。通过增量更新维护窗口状态，而不是每次重新遍历窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>将右指针指向的元素加入窗口。</li><li>当窗口长度等于 <code>k</code> 时，<strong>先更新答案，再移除左侧元素</strong>，并移动左指针。</li><li>最后移动右指针，继续处理下一个元素。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p>以求长度为 <code>k</code> 的子数组最大和为例（<code>1 ≤ k ≤ len(nums)</code>）。加入右侧元素后，窗口为左闭右闭区间 <code>[l, r]</code>，长度为 <code>r - l + 1</code>。其他题目可以将元素和替换为字符频次等状态。</p><pre><code>l = r = 0
-total = 0
-ans = float('-inf')
+<section class="method" id="fixed-template"><h3>定长滑动窗口</h3>
+<p>将右侧元素加入窗口，当窗口长度达到 <code>k</code> 时，<strong>先更新答案，再移除左侧元素</strong>。下面以求长度为 <code>k</code> 的子数组最大和为例（<code>1 ≤ k ≤ len(nums)</code>）。</p>
+<pre><code>l = r = 0           # 窗口左右边界
+total = 0           # 窗口内元素和
+ans = float('-inf')  # 最大窗口和
 
 while r &lt; len(nums):
     total += nums[r]
@@ -125,10 +127,13 @@ while r &lt; len(nums):
         total -= nums[l]
         l += 1
 
-    r += 1</code></pre></div></section>
-<section class="method" id="variable-template"><h3>不定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>窗口大小不固定，右指针负责扩大窗口，左指针根据条件缩小窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>不断扩大窗口，维护窗口内的状态。</li><li>根据题目条件判断是否需要收缩，并移动左指针。</li><li>在适当时机更新答案。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p><strong>求最长合法窗口：</strong>以非负数组中求元素和不超过 <code>k</code>（<code>k ≥ 0</code>）的最长子数组为例。先扩大窗口，不合法时不断收缩，恢复合法后更新答案。</p><pre><code>l = r = 0
-total = 0
-ans = 0
+    r += 1</code></pre></section>
+<section class="method" id="variable-template"><h3>不定长滑动窗口</h3>
+<p><strong>求最长合法窗口</strong></p>
+<p>扩大窗口，不满足条件时收缩，恢复合法后更新答案。以非负数组中元素和不超过 <code>k</code>（<code>k ≥ 0</code>）的最长子数组为例。</p>
+<pre><code>l = r = 0           # 窗口左右边界
+total = 0           # 窗口内元素和
+ans = 0  # 最长合法窗口的长度
 
 while r &lt; len(nums):
     total += nums[r]
@@ -138,9 +143,12 @@ while r &lt; len(nums):
         l += 1
 
     ans = max(ans, r - l + 1)
-    r += 1</code></pre><p><strong>求最短合法窗口：</strong>以非负数组中求元素和至少为 <code>k</code>（<code>k &gt; 0</code>）的最短子数组为例。窗口满足条件时，先更新答案，再尝试继续收缩。若最终 <code>ans</code> 仍为无穷大，则没有满足条件的子数组。</p><pre><code>l = r = 0
-total = 0
-ans = float('inf')
+    r += 1</code></pre>
+<p style="margin-top:20px"><strong>求最短合法窗口</strong></p>
+<p>扩大窗口，满足条件时先更新答案，再继续收缩。以非负数组中元素和至少为 <code>k</code>（<code>k &gt; 0</code>）的最短子数组为例，若答案仍为无穷大则不存在合法子数组。</p>
+<pre><code>l = r = 0           # 窗口左右边界
+total = 0           # 窗口内元素和
+ans = float('inf')  # 最短合法窗口的长度
 
 while r &lt; len(nums):
     total += nums[r]
@@ -150,7 +158,9 @@ while r &lt; len(nums):
         total -= nums[l]
         l += 1
 
-    r += 1</code></pre><p>以上模板以元素和为窗口状态。实际题目可以根据需要替换为字符频次、集合等，并调整收缩条件和答案更新方式。统计合法区间数量时，若以 <code>r</code> 结尾的合法起点恰好为 <code>l</code> 至 <code>r</code>，可累加 <code>r - l + 1</code>。</p></div></section></section>
+    r += 1</code></pre>
+<p style="margin-top:14px">求合法子数组个数时，若以 <code>r</code> 结尾的合法起点恰好为 <code>l</code> 至 <code>r</code>，则累加 <code>r - l + 1</code>。</p>
+</section></section>
 <section id="problem"><h2>练练手</h2>
 <section class="method" id="fixed"><h3>643. 子数组最大平均数 I</h3><p>给定整数数组和整数 <code>k</code>，求长度恰好为 <code>k</code> 的连续子数组中的最大平均值。</p><p><a href="https://leetcode.cn/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>nums = [1, 12, -5, -6, 50, 3]</code>，<code>k = 4</code>。最大平均值为 <strong>12.75</strong>，对应子数组 <code>[12, -5, -6, 50]</code>。</p>
 <div class="opt-item"><h4>01 解题思路</h4><ol><li>从左向右遍历数组，每当窗口长度达到 <code>k</code> 时计算一次窗口和。</li><li>每次移动时<strong>增量更新窗口元素和</strong>。</li><li>找到最大的窗口元素和，再除以 <code>k</code>。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：初始均为 0。加入右侧元素后，它们分别表示当前窗口的左右边界。</li><li><strong><code>total</code></strong>：当前窗口元素和，初始为 0。</li><li><strong><code>ans</code></strong>：最大窗口元素和，初始为负无穷，避免全负数时出错。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>加入元素：</strong>将 <code>nums[right]</code> 加入 <code>total</code>。</p><p><strong>计算并移出元素：</strong>窗口长度达到 <code>k</code> 时，先用 <code>total</code> 更新 <code>ans</code>，再减去 <code>nums[left]</code> 并将 <code>left</code> 加 1。</p><p><strong>移动右指针：</strong>最后执行 <code>right += 1</code>，继续下一轮。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>只有窗口长度等于 <code>k</code> 时才更新 <code>ans</code>。所有窗口的分母相同，因此最大平均值就是 <code>ans / k</code>。</p></div>
