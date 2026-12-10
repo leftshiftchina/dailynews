@@ -1,0 +1,10 @@
+.algorithm-code{position:relative;min-width:0;max-width:100%;margin:12px 0 0;border:1px solid #e5e7eb;border-radius:7px;background:#f6f8fa}
+.algorithm-code pre,.algorithm-code pre.shiki{margin:0;max-width:100%;overflow-x:auto;overscroll-behavior-inline:contain;padding:15px 54px 15px 18px;border:0;border-radius:7px;background:transparent!important;color:#24292f;font:400 14px/1.7 "SFMono-Regular",Consolas,"Liberation Mono","Noto Sans Mono CJK SC","Noto Sans SC Variable",monospace;letter-spacing:normal;white-space:pre;tab-size:4;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+.algorithm-code pre code{display:block;min-width:max-content;margin:0;padding:0;background:none;border:0;color:inherit;font:inherit;line-height:inherit;white-space:pre;letter-spacing:normal}
+.algorithm-code pre:focus-visible{outline:2px solid #72947c;outline-offset:2px}
+.algorithm-code .code-copy{position:absolute;z-index:1;top:8px;right:8px;width:32px;height:32px;display:grid;place-items:center;border:1px solid #d8dee4;border-radius:5px;background:#fff;color:#57606a;padding:0;cursor:pointer}
+.algorithm-code .code-copy:hover{color:#24292f;background:#eef1f4}
+.algorithm-code .code-copy svg{width:17px;height:17px}
+.algorithm-code .copy-feedback:empty{display:none}
+.algorithm-code .copy-feedback:not(:empty){position:absolute;right:38px;top:3px;white-space:nowrap;padding:3px 8px;border-radius:4px;background:#fff;border:1px solid #d8dee4;font:500 12px/1.5 "Noto Sans SC Variable","Noto Sans CJK SC",sans-serif;color:#24292f}
+@media(max-width:640px){.algorithm-code pre,.algorithm-code pre.shiki{font-size:14px;padding:14px 48px 14px 12px}.algorithm-code .code-copy{top:6px;right:6px}}

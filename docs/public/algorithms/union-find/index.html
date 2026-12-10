@@ -123,7 +123,9 @@ strong{font-weight:600}
 .chapter-links a[aria-current="location"]{font-weight:600}
 .diagram svg text,.sample svg text,.partition-figure svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
 .state table,.walk-top small,.exercise-no{font-family:var(--sans);font-variant-numeric:tabular-nums}
-</style></head>
+</style>
+<link rel="stylesheet" href="../code-block.css">
+<script defer src="../code-block.js"></script></head>
 <body>
 <header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a></div></header>
 <div class="chapter-shell">
@@ -220,7 +222,7 @@ strong{font-weight:600}
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 数组，本步改变的值显示为旧值到新值"><tbody><tr data-role="parents"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <section class="code-reference" id="basic-code" aria-labelledby="basic-code-title">
-<details data-role="code" class="refcode"><summary><h4 id="basic-code-title">参考代码</h4></summary><pre><code data-role="source">class UnionFind:
+<details data-role="code" class="refcode"><summary><h4 id="basic-code-title">参考代码</h4></summary><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python" data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
 
@@ -248,7 +250,7 @@ class Solution:
                     uf.union(i, j)
 
         # 每个省对应一个根节点
-        return sum(uf.parent[i] == i for i in range(n))</code></pre></details>
+        return sum(uf.parent[i] == i for i in range(n))</code></pre></div></details>
 </section>
 <section class="performance" aria-labelledby="basic-performance">
 <h4 id="basic-performance">性能分析</h4>
@@ -284,7 +286,7 @@ class Solution:
 <figure class="diagram"><figcaption><strong>父指针树</strong><span>箭头从子节点指向父节点</span></figcaption><svg data-role="forest" role="img"></svg><div class="diagram-key"><span><i class="dot"></i>根节点</span><span><i class="rim"></i>道路两端</span><span><i class="stroke"></i>本步改写的指针</span></div></figure>
 <div class="walk-details"><div class="state"><table aria-label="parent 和 rank 数组，每列对应同一座城市，变动项显示旧值和新值"><tbody><tr data-role="parents"></tr><tr data-role="ranks"></tr></tbody></table></div><p class="outcome" data-role="outcome" aria-live="polite"><strong>变化：</strong><span data-role="result"></span></p></div></div>
 <section class="code-reference" id="optimized-code" aria-labelledby="optimized-code-title">
-<details data-role="code" class="refcode"><summary><h4 id="optimized-code-title">参考代码</h4></summary><pre><code data-role="source">class UnionFind:
+<details data-role="code" class="refcode"><summary><h4 id="optimized-code-title">参考代码</h4></summary><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python" data-role="source">class UnionFind:
     def __init__(self, n):
         self.parent = list(range(n))
         self.rank = [0] * n
@@ -320,7 +322,7 @@ class Solution:
                     uf.union(i, j)
 
         # 每个省对应一个根节点
-        return sum(uf.parent[i] == i for i in range(n))</code></pre></details>
+        return sum(uf.parent[i] == i for i in range(n))</code></pre></div></details>
 </section>
 <section class="performance" aria-labelledby="optimized-performance">
 <h4 id="optimized-performance">性能分析</h4>

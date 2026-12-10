@@ -124,12 +124,14 @@ strong{font-weight:600}
 .chapter-links a[aria-current="location"]{font-weight:600}
 .diagram svg text,.sample svg text,.partition-figure svg text{font-family:var(--sans);font-variant-numeric:tabular-nums}
 .state table,.walk-top small,.exercise-no{font-family:var(--sans);font-variant-numeric:tabular-nums}
-</style></head><body><header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
+</style>
+<link rel="stylesheet" href="../code-block.css">
+<script defer src="../code-block.js"></script></head><body><header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
 <section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
 <section id="templates"><h2>算法模板</h2>
 <section class="method" id="fixed-template"><h3>定长滑动窗口</h3>
 <p>将右侧元素加入窗口，当窗口长度达到 <code>k</code> 时，<strong>先更新答案，再移除左侧元素</strong>。下面以求长度为 <code>k</code> 的子数组最大和为例（<code>1 ≤ k ≤ len(nums)</code>）。</p>
-<pre><code>l = r = 0           # 窗口左右边界
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
 total = 0           # 窗口内元素和
 ans = float('-inf')  # 最大窗口和
 
@@ -141,11 +143,11 @@ while r &lt; len(nums):
         total -= nums[l]
         l += 1
 
-    r += 1</code></pre></section>
+    r += 1</code></pre></div></section>
 <section class="method" id="variable-template"><h3>不定长滑动窗口</h3>
 <p><strong>求最长合法窗口</strong></p>
 <p>扩大窗口，不满足条件时收缩，恢复合法后更新答案。以非负数组中元素和不超过 <code>k</code>（<code>k ≥ 0</code>）的最长子数组为例。</p>
-<pre><code>l = r = 0           # 窗口左右边界
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
 total = 0           # 窗口内元素和
 ans = 0  # 最长合法窗口的长度
 
@@ -157,10 +159,10 @@ while r &lt; len(nums):
         l += 1
 
     ans = max(ans, r - l + 1)
-    r += 1</code></pre>
+    r += 1</code></pre></div>
 <p style="margin-top:20px"><strong>求最短合法窗口</strong></p>
 <p>扩大窗口，满足条件时先更新答案，再继续收缩。以非负数组中元素和至少为 <code>k</code>（<code>k &gt; 0</code>）的最短子数组为例，若答案仍为无穷大则不存在合法子数组。</p>
-<pre><code>l = r = 0           # 窗口左右边界
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
 total = 0           # 窗口内元素和
 ans = float('inf')  # 最短合法窗口的长度
 
@@ -172,13 +174,13 @@ while r &lt; len(nums):
         total -= nums[l]
         l += 1
 
-    r += 1</code></pre>
+    r += 1</code></pre></div>
 <p style="margin-top:14px">求合法子数组个数时，若以 <code>r</code> 结尾的合法起点恰好为 <code>l</code> 至 <code>r</code>，则累加 <code>r - l + 1</code>。</p>
 </section></section>
 <section id="problem"><h2>练练手</h2>
 <section class="method" id="fixed"><h3>643. 子数组最大平均数 I</h3><p>给定整数数组和整数 <code>k</code>，求长度恰好为 <code>k</code> 的连续子数组中的最大平均值。</p><p><a href="https://leetcode.cn/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>nums = [1, 12, -5, -6, 50, 3]</code>，<code>k = 4</code>。最大平均值为 <strong>12.75</strong>，对应子数组 <code>[12, -5, -6, 50]</code>。</p>
 <div class="opt-item"><h4>01 解题思路</h4><ol><li>从左向右遍历数组，每当窗口长度达到 <code>k</code> 时计算一次窗口和。</li><li>每次移动时<strong>增量更新窗口元素和</strong>。</li><li>找到最大的窗口元素和，再除以 <code>k</code>。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：初始均为 0。加入右侧元素后，它们分别表示当前窗口的左右边界。</li><li><strong><code>total</code></strong>：当前窗口元素和，初始为 0。</li><li><strong><code>ans</code></strong>：最大窗口元素和，初始为负无穷，避免全负数时出错。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>加入元素：</strong>将 <code>nums[right]</code> 加入 <code>total</code>。</p><p><strong>计算并移出元素：</strong>窗口长度达到 <code>k</code> 时，先用 <code>total</code> 更新 <code>ans</code>，再减去 <code>nums[left]</code> 并将 <code>left</code> 加 1。</p><p><strong>移动右指针：</strong>最后执行 <code>right += 1</code>，继续下一轮。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>只有窗口长度等于 <code>k</code> 时才更新 <code>ans</code>。所有窗口的分母相同，因此最大平均值就是 <code>ans / k</code>。</p></div>
-<div class="walk sw-demo" id="fixed-demo" aria-label="定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="fixed-code"><details class="refcode"><summary><h4>参考代码</h4></summary><pre><code>class Solution:
+<div class="walk sw-demo" id="fixed-demo" aria-label="定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="fixed-code"><details class="refcode"><summary><h4>参考代码</h4></summary><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">class Solution:
     def findMaxAverage(self, nums: list[int], k: int) -&gt; float:
         left = right = 0
         total = 0
@@ -194,10 +196,10 @@ while r &lt; len(nums):
 
             right += 1
 
-        return ans / k</code></pre></details></section><section class="performance" id="fixed-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>。每个元素最多进入和离开窗口各一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(1)</strong>。只维护边界、元素和与答案。</dd></div></dl></section></section>
+        return ans / k</code></pre></div></details></section><section class="performance" id="fixed-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>。每个元素最多进入和离开窗口各一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(1)</strong>。只维护边界、元素和与答案。</dd></div></dl></section></section>
 <section class="method" id="variable"><h3>3. 无重复字符的最长子串</h3><p>给定字符串 <code>s</code>，求不含重复字符的最长连续子串的长度。</p><p><a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>s = "abcabcbb"</code>，最长无重复子串可以是 <code>abc</code>，答案为 <strong>3</strong>。</p>
 <div class="opt-item"><h4>01 解题思路</h4><ol><li>不断向右扩大无重复字符的窗口。</li><li>如果新字符已经存在，<strong>移动左边界</strong>直到可以加入新字符。</li><li>统计所有合法窗口的最大长度。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：窗口的左右边界。</li><li><strong><code>seen</code></strong>：保存当前已加入窗口的字符，用于判断重复。</li><li><strong><code>ans</code></strong>：记录最长合法窗口的长度，初始为 0。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>判断重复：</strong>准备加入 <code>s[right]</code> 时，先判断它是否已经存在于 <code>seen</code>。</p><p><strong>收缩窗口：</strong>只要新字符仍在集合中，就移除 <code>s[left]</code> 并右移 <code>left</code>。可能需要移除多个字符。</p><p><strong>扩大窗口：</strong>重复字符被移除后，将新字符加入集合，此时窗口重新合法。先收缩再加入与一般的先加入再收缩思路等价，但集合实现无需记录字符频次。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>每次新字符成功加入后，窗口内没有重复字符，长度为 <code>right - left + 1</code>，用它更新 <code>ans</code>。</p></div>
-<div class="walk sw-demo" id="variable-demo" aria-label="不定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>不定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="variable-code"><details class="refcode"><summary><h4>参考代码</h4></summary><pre><code>class Solution:
+<div class="walk sw-demo" id="variable-demo" aria-label="不定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>不定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="variable-code"><details class="refcode"><summary><h4>参考代码</h4></summary><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">class Solution:
     def lengthOfLongestSubstring(self, s: str) -&gt; int:
         left = 0
         seen = set()
@@ -211,7 +213,7 @@ while r &lt; len(nums):
             seen.add(ch)
             ans = max(ans, right - left + 1)
 
-        return ans</code></pre></details></section><section class="performance" id="variable-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>（哈希操作均摊 O(1)）。虽然有两层循环，但左右指针都只向右移动，每个字符最多加入和移除一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(min(n, Σ))</strong>。集合最多保存窗口内的不同字符，Σ 为字符集大小。</dd></div></dl></section></section></section>
+        return ans</code></pre></div></details></section><section class="performance" id="variable-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>（哈希操作均摊 O(1)）。虽然有两层循环，但左右指针都只向右移动，每个字符最多加入和移除一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(min(n, Σ))</strong>。集合最多保存窗口内的不同字符，Σ 为字符集大小。</dd></div></dl></section></section></section>
 <section id="practice" aria-labelledby="exercise-heading">
   <h2 id="exercise-heading">练习题单</h2>
   <ul class="exercise-list">
