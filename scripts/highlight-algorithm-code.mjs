@@ -34,7 +34,7 @@ const versionAssets = html => html.replace(
   (_, prefix, name) => prefix + name + '?v=' + assetVersions.get(name) + '"'
 )
 
-const pages = ['sliding-window', 'union-find']
+const pages = ['sliding-window', 'union-find', 'dynamic-programming']
 const highlighter = await createHighlighter({ themes: ['github-light'], langs: ['python'] })
 const entities = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
 const decode = value => value.replace(/&(#(?:x[\da-f]+|\d+)|lt|gt|amp|quot|apos);/gi, (entity, key) => {
