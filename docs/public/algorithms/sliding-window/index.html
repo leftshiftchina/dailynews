@@ -113,15 +113,17 @@ h1,h2,h3,h4{font-family:var(--sans)}h1,h2,h3{font-weight:700}h4,.method>.opt-ite
 </style></head><body><header class="mast"><div class="wrap bar"><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button><a class="brand" href="../"><svg viewBox="0 0 28 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><path d="m5 18 9-13 9 13M14 5v13"/><circle cx="14" cy="5" r="2.7" fill="currentColor"/><g fill="var(--paper)"><circle cx="5" cy="19" r="2.7"/><circle cx="14" cy="19" r="2.7"/><circle cx="23" cy="19" r="2.7"/></g></svg>算法手记</a><label class="article-switch"><span>算法文章</span><select aria-label="切换算法文章" onchange="location.href=this.value"><option value="../">算法首页</option><option value="../mock-exam/">真题模拟</option><option value="../union-find/">并查集</option><option value="../sliding-window/" selected>滑动窗口</option></select></label></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
 <section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>例如数组 <code>[2, 3, 1, 5, 4, 2, 6]</code>，若要计算每个长度为 3 的连续子数组的元素和，窗口从左向右移动时，相邻窗口有两个元素是相同的。因此不需要重新求和，只要减去移出的元素，再加上移入的元素。</p><div class="walk sw-demo" id="intro-demo" aria-label="长度为 3 的窗口"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>长度为 3 的窗口</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
 <section id="templates"><h2>算法模板</h2>
-<section class="method" id="fixed-template"><h3>定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>保持窗口长度为 <code>k</code>，通过增量更新维护窗口状态，而不是每次重新遍历窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>右指针向右移动，将新元素加入窗口。</li><li>如果窗口长度超过 <code>k</code>，移除最左侧元素并移动左指针。</li><li>窗口长度等于 <code>k</code> 时，根据窗口状态更新答案。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p>下面是逻辑模板，注释处需要根据具体题目维护元素和、字符频次等状态。</p><pre><code>left = 0
-for right in range(len(nums)):
+<section class="method" id="fixed-template"><h3>定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>窗口长度达到 <code>k</code> 时计算结果，再移除左侧元素，为下一次滑动做准备。通过增量更新维护窗口状态，而不是每次重新遍历窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>将右指针指向的元素加入窗口。</li><li>当窗口长度等于 <code>k</code> 时，<strong>先更新答案，再移除左侧元素</strong>，并移动左指针。</li><li>最后移动右指针，继续处理下一个元素。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p>下面是逻辑模板。加入右侧元素后，窗口为左闭右闭区间 <code>[left, right]</code>，长度为 <code>right - left + 1</code>。注释处根据题目维护元素和、字符频次等状态。</p><pre><code>left = right = 0
+
+while right &lt; len(nums):
     # 加入 nums[right]，更新窗口状态
-    if right - left + 1 &gt; k:
-        # 移除 nums[left]，更新窗口状态
-        left += 1
+
     if right - left + 1 == k:
         # 根据窗口状态更新答案
-        pass</code></pre></div></section>
+        # 移除 nums[left]，更新窗口状态
+        left += 1
+
+    right += 1</code></pre></div></section>
 <section class="method" id="variable-template"><h3>不定长滑动窗口</h3><div class="opt-item"><h4>01 核心思想</h4><p>窗口大小不固定，右指针负责扩大窗口，左指针根据条件缩小窗口。</p></div><hr class="method-rule"><div class="opt-item"><h4>02 执行过程</h4><ol><li>不断扩大窗口，维护窗口内的状态。</li><li>根据题目条件判断是否需要收缩，并移动左指针。</li><li>在适当时机更新答案。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>03 算法模板</h4><p><strong>求最长合法窗口：</strong>先扩大窗口，不合法时不断收缩，恢复合法后更新答案。</p><pre><code>left = 0
 for right in range(len(nums)):
     # 加入 nums[right]，更新窗口状态
@@ -137,22 +139,22 @@ for right in range(len(nums)):
         left += 1</code></pre><p>以上为逻辑模板，<code>window_valid()</code> 等条件需要自行实现。统计合法区间数量时，还需根据题意决定计数方式。例如满足条件的所有后缀均合法时，可累加 <code>right - left + 1</code>。</p></div></section></section>
 <section id="problem"><h2>练练手</h2>
 <section class="method" id="fixed"><h3>643. 子数组最大平均数 I</h3><p>给定整数数组和整数 <code>k</code>，求长度恰好为 <code>k</code> 的连续子数组中的最大平均值。</p><p><a href="https://leetcode.cn/problems/maximum-average-subarray-i/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>nums = [1, 12, -5, -6, 50, 3]</code>，<code>k = 4</code>。最大平均值为 <strong>12.75</strong>，对应子数组 <code>[12, -5, -6, 50]</code>。</p>
-<div class="opt-item"><h4>01 解题思路</h4><ol><li>从左向右遍历数组，维护长度为 <code>k</code> 的窗口。</li><li>每次移动时<strong>增量更新窗口元素和</strong>。</li><li>找到最大的窗口元素和，再除以 <code>k</code>。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：窗口的左右边界，均包含在窗口内。</li><li><strong><code>total</code></strong>：当前窗口元素和，初始为 0。</li><li><strong><code>ans</code></strong>：最大窗口元素和，初始为负无穷，避免全负数时出错。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>扩大窗口：</strong>每次将 <code>nums[right]</code> 加入 <code>total</code>。</p><p><strong>收缩窗口：</strong>长度超过 <code>k</code> 时，从 <code>total</code> 中减去 <code>nums[left]</code>，再将 <code>left</code> 加 1。因为右指针每次只移动一步，所以每次最多移除一个元素。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>只有窗口长度等于 <code>k</code> 时才更新 <code>ans</code>。所有窗口的分母相同，因此最大平均值就是 <code>ans / k</code>。</p></div>
+<div class="opt-item"><h4>01 解题思路</h4><ol><li>从左向右遍历数组，每当窗口长度达到 <code>k</code> 时计算一次窗口和。</li><li>每次移动时<strong>增量更新窗口元素和</strong>。</li><li>找到最大的窗口元素和，再除以 <code>k</code>。</li></ol></div><hr class="method-rule"><div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code>left</code>、<code>right</code></strong>：初始均为 0。加入右侧元素后，它们分别表示当前窗口的左右边界。</li><li><strong><code>total</code></strong>：当前窗口元素和，初始为 0。</li><li><strong><code>ans</code></strong>：最大窗口元素和，初始为负无穷，避免全负数时出错。</li></ul></div><hr class="method-rule"><div class="opt-item"><h4>03 核心逻辑</h4><p><strong>加入元素：</strong>将 <code>nums[right]</code> 加入 <code>total</code>。</p><p><strong>计算并移出元素：</strong>窗口长度达到 <code>k</code> 时，先用 <code>total</code> 更新 <code>ans</code>，再减去 <code>nums[left]</code> 并将 <code>left</code> 加 1。</p><p><strong>移动右指针：</strong>最后执行 <code>right += 1</code>，继续下一轮。</p></div><hr class="method-rule"><div class="opt-item"><h4>04 结果统计</h4><p>只有窗口长度等于 <code>k</code> 时才更新 <code>ans</code>。所有窗口的分母相同，因此最大平均值就是 <code>ans / k</code>。</p></div>
 <div class="walk sw-demo" id="fixed-demo" aria-label="定长窗口执行过程"><div class="walk-top"><div><span class="walk-title" data-title>初始化</span><small data-counter></small></div><div class="controls"><button data-reset>重置</button><button data-prev>上一步</button><button data-next data-control="next">下一步 →</button></div></div><figure class="diagram"><figcaption><strong>定长窗口执行过程</strong><span>绿色为窗口，橙色为待处理的重复字符</span></figcaption><svg data-array role="img" aria-label="窗口状态"></svg></figure><div class="walk-details"><div class="sw-state" data-state></div><p class="outcome" data-msg aria-live="polite"></p></div></div><section class="code-reference" id="fixed-code"><details class="refcode"><summary><h4>参考代码</h4></summary><pre><code>class Solution:
     def findMaxAverage(self, nums: list[int], k: int) -&gt; float:
-        left = 0
+        left = right = 0
         total = 0
         ans = float('-inf')
 
-        for right in range(len(nums)):
+        while right &lt; len(nums):
             total += nums[right]
-
-            if right - left + 1 &gt; k:
-                total -= nums[left]
-                left += 1
 
             if right - left + 1 == k:
                 ans = max(ans, total)
+                total -= nums[left]
+                left += 1
+
+            right += 1
 
         return ans / k</code></pre></details></section><section class="performance" id="fixed-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>。每个元素最多进入和离开窗口各一次。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(1)</strong>。只维护边界、元素和与答案。</dd></div></dl></section></section>
 <section class="method" id="variable"><h3>3. 无重复字符的最长子串</h3><p>给定字符串 <code>s</code>，求不含重复字符的最长连续子串的长度。</p><p><a href="https://leetcode.cn/problems/longest-substring-without-repeating-characters/" target="_blank" rel="noopener">查看原题 ↗</a></p><p>例如 <code>s = "abcabcbb"</code>，最长无重复子串可以是 <code>abc</code>，答案为 <strong>3</strong>。</p>
@@ -191,11 +193,24 @@ for right in range(len(nums)):
 </section></main></div><footer class="wrap foot"><a href="../union-find/">← 并查集</a></footer><script>
 (() => {
 const fixedFrames=(a,k)=>{
- let l=0,total=0,best=-Infinity,frames=[{l:0,r:-1,total:0,best:null,msg:'初始化空窗口。'}];
- for(let r=0;r<a.length;r++){
- total+=a[r]; if(r-l+1>k){let old=a[l];total-=old;l++;frames.push({l,r,total,best:Math.max(best,total),msg:'加入 '+a[r]+'，移除 '+old+'，窗口和更新为 '+total+'。'});best=Math.max(best,total);}
- else {if(r-l+1===k)best=Math.max(best,total);frames.push({l,r,total,best:Number.isFinite(best)?best:null,msg:'加入 '+a[r]+'，当前窗口和为 '+total+(r-l+1===k?'，更新最大和。':'，窗口尚未达到指定长度。')});}
- }return frames;
+ let l=0,r=0,total=0,best=-Infinity,frames=[{l:0,r:-1,right:0,total:0,best:null,msg:'初始化：left = right = 0，窗口为空。'}];
+ const snapshot=(end,right,msg)=>frames.push({l,r:end,right,total,best:Number.isFinite(best)?best:null,msg});
+ while(r<a.length){
+   total+=a[r];
+   if(r-l+1===k){
+     best=Math.max(best,total);
+     snapshot(r,r,'加入 '+a[r]+'，窗口长度达到 '+k+'，先用当前窗口和 '+total+' 更新答案。');
+     const old=a[l];
+     total-=old;
+     l++;
+     r++;
+     snapshot(r-1,r,'移除左侧 '+old+'，left 加 1，再将 right 加 1。');
+   }else{
+     snapshot(r,r,'加入 '+a[r]+'，当前窗口长度不足 '+k+'，暂不更新答案。');
+     r++;
+   }
+ }
+ return frames;
 };
 const variableFrames=a=>{
  let l=0,best=0,seen=new Set(),f=[{l:0,r:-1,seen:[],best:0,msg:'初始化空窗口。'}];
@@ -217,15 +232,15 @@ const bind=(id,a,frames,k)=>{
  let html='';
  if(f.r>=f.l)html+='<rect x="'+(start+f.l*w-3)+'" y="23" width="'+((f.r-f.l+1)*w)+'" height="48" rx="5" fill="#eaf2e6" stroke="#688b77" stroke-width="2"/>';
  a.forEach((v,i)=>{let x=start+i*w;html+='<rect x="'+x+'" y="27" width="38" height="40" rx="3" fill="'+(i===f.pending?'#f9ecdc':'none')+'" stroke="'+(i===f.pending?'#995126':'#a1ada3')+'"/><text x="'+(x+19)+'" y="51" text-anchor="middle" font-size="17" font-family="inherit" font-weight="500" fill="#203b32">'+v+'</text><text x="'+(x+19)+'" y="16" text-anchor="middle" font-size="11" font-family="inherit" fill="#56685e">'+i+'</text>';});
- const rr=f.pending??f.r;
+ const rr=f.right??f.pending??f.r;
  const pointer=(index,label,color)=>{
    const x=start+index*w+19;
    return '<path d="M'+(x-4)+' 80 L'+x+' 75 L'+(x+4)+' 80" fill="none" stroke="'+color+'" stroke-width="1.5"/><text x="'+x+'" y="96" text-anchor="middle" font-size="11" font-family="inherit" fill="'+color+'">'+label+'</text>';
  };
- if(f.l===rr&&rr>=0)html+=pointer(rr,'L / R','#22694e');
+ if(f.l===rr&&rr>=0&&rr<a.length)html+=pointer(rr,'L / R','#22694e');
  else {
    if(f.l<a.length)html+=pointer(f.l,'left','#22694e');
-   if(rr>=0)html+=pointer(rr,'right','#995126');
+   if(rr>=0&&rr<a.length)html+=pointer(rr,'right','#995126');
  }
  svg.innerHTML=html;
  q('[data-title]').textContent=step===0?'初始化':step===frames.length-1?'遍历结束':'窗口移动';
