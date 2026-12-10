@@ -26,7 +26,7 @@ const categories: Record<string, Category> = {
   },
   algorithms: {
     label: 'Algorithms', article: '算法详解与真题模拟', link: '/algorithms/', target: '_self',
-    icon: 'M12 3v5M12 8H5v5M12 8h7v5M5 16v4m14-4v4 M9 1.5h6v3H9z M2 13h6v3H2z M16 13h6v3h-6z M2 20h6v2H2z M16 20h6v2h-6z'
+    icon: 'M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z'
   }
 }
 
