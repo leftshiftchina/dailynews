@@ -5,7 +5,7 @@
 <title>并查集：用「省份数量」看懂查找、合并与优化</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.0/index.css">
-<link rel="stylesheet" href="../article-theme.css">
+<link rel="stylesheet" href="../article-theme.css?v=inline-code-2">
 <link rel="stylesheet" href="../code-block.css">
 <script defer src="../code-block.js"></script></head>
 <body>
@@ -56,7 +56,7 @@
   </svg>
 </figure>
 <p>实现并查集的核心是这两个方法：</p>
-<dl class="functions"><div><dt><code>union(x, y)</code></dt><dd>把 <code>x</code> 和 <code>y</code> 各自所在的集合合并成一个集合。</dd></div><div><dt><code>find(x)</code></dt><dd>查找 <code>x</code> 属于哪个集合。</dd></div></dl>
+<dl class="functions"><div><dt><code class="inline-code">union(x, y)</code></dt><dd>把 <code class="inline-code">x</code> 和 <code class="inline-code">y</code> 各自所在的集合合并成一个集合。</dd></div><div><dt><code class="inline-code">find(x)</code></dt><dd>查找 <code class="inline-code">x</code> 属于哪个集合。</dd></div></dl>
 </section>
 <section id="problem"><div class="problem-header"><h2>练练手</h2><a href="https://leetcode.cn/problems/number-of-provinces/description/" target="_blank" rel="noopener">LeetCode 547 · 省份数量 ↗</a></div>
 <p>有 6 座城市，编号为 0～5。下面几对城市两两之间各有一条双向道路：</p>
@@ -91,13 +91,13 @@
 <ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，将它们所在的<strong>集合合并</strong>。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
 <hr class="method-rule">
 <div class="opt-item method-vars"><h4>02 变量定义</h4>
-<ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li></ul></div>
+<ul class="plain-definitions"><li><strong><code class="inline-code">parent[i]</code></strong>：记录节点 <code class="inline-code">i</code> 的父节点，初始时每个节点指向自己，即 <code class="inline-code">parent[i] = i</code>。</li></ul></div>
 <hr class="method-rule">
 <div class="opt-item method-functions"><h4>03 核心函数</h4>
-<div class="plain-functions"><p><strong><code>find(x)</code> — 查找</strong></p><p>沿着父指针向上查找，直到 <code>parent[x] == x</code>，<strong>返回根节点</strong>。通过比较根节点判断两个节点是否属于同一个集合。</p>
-<p><strong><code>union(x, y)</code> — 合并</strong></p><p>分别查找两个节点的根节点，<strong>若根节点不同</strong>，则将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，完成集合合并。</p></div></div>
+<div class="plain-functions"><p><strong><code class="inline-code">find(x)</code> — 查找</strong></p><p>沿着父指针向上查找，直到 <code class="inline-code">parent[x] == x</code>，<strong>返回根节点</strong>。通过比较根节点判断两个节点是否属于同一个集合。</p>
+<p><strong><code class="inline-code">union(x, y)</code> — 合并</strong></p><p>分别查找两个节点的根节点，<strong>若根节点不同</strong>，则将 <code class="inline-code">y</code> 的根节点指向 <code class="inline-code">x</code> 的根节点，完成集合合并。</p></div></div>
 <hr class="method-rule">
-<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code class="inline-code">parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
@@ -139,12 +139,12 @@ class Solution:
 <p class="cost-scope">设有 <var>n</var> 座城市、<var>m</var> 条道路。这里按给定的道路列表分析，力扣原题扫描连接矩阵还需 O(n²) 时间。</p>
 <dl class="costs">
 <div><dt>时间复杂度</dt><dd><strong>O(n + mn)</strong>。初始化和最后统计根节点各需要 O(n)。树退化成链时，每处理一条道路，两次查找合计最坏需要 O(n)。</dd></div>
-<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。数组 <code>parent</code> 为每座城市保存一个父节点编号。</dd></div>
+<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。数组 <code class="inline-code">parent</code> 为每座城市保存一个父节点编号。</dd></div>
 </dl>
 </section>
 <section id="optimizations"><h4>思考</h4>
 <ul class="opt-questions">
-<li>当树的高度越来越大时，<code>find(x)</code> 就需要经过更多的节点才能找到根节点。那么，能不能在查找的过程中缩短节点到根节点的路径，让下一次查找更快呢？</li>
+<li>当树的高度越来越大时，<code class="inline-code">find(x)</code> 就需要经过更多的节点才能找到根节点。那么，能不能在查找的过程中缩短节点到根节点的路径，让下一次查找更快呢？</li>
 <li>如果每次合并都不考虑两棵树的高度，树就可能越来越高。那么，能不能在合并时合理选择根节点，尽量避免树的高度增加呢？</li>
 </ul>
 </section>
@@ -154,14 +154,14 @@ class Solution:
 <ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，利用<strong>路径压缩</strong>加快根节点的查找，通过<strong>按秩合并</strong>控制树的高度。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
 <hr class="method-rule">
 <div class="opt-item method-vars"><h4>02 变量定义</h4>
-<ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li>
-<li><strong><code>rank[i]</code></strong>：记录以节点 <code>i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</li></ul></div>
+<ul class="plain-definitions"><li><strong><code class="inline-code">parent[i]</code></strong>：记录节点 <code class="inline-code">i</code> 的父节点，初始时每个节点指向自己，即 <code class="inline-code">parent[i] = i</code>。</li>
+<li><strong><code class="inline-code">rank[i]</code></strong>：记录以节点 <code class="inline-code">i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</li></ul></div>
 <hr class="method-rule">
 <div class="opt-item method-functions"><h4>03 核心函数</h4>
-<div class="plain-functions"><p><strong><code>find(x)</code> — 路径压缩</strong></p><p>递归查找根节点，在递归返回时<strong>将查找路径上的节点直接指向根节点</strong>，使后续查找可以跳过中间节点。</p>
-<p><strong><code>union(x, y)</code> — 按秩合并</strong></p><p>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，<strong>将低秩的根节点指向高秩的根节点</strong>；若秩相同，将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，并将新根节点的秩加 1。</p></div></div>
+<div class="plain-functions"><p><strong><code class="inline-code">find(x)</code> — 路径压缩</strong></p><p>递归查找根节点，在递归返回时<strong>将查找路径上的节点直接指向根节点</strong>，使后续查找可以跳过中间节点。</p>
+<p><strong><code class="inline-code">union(x, y)</code> — 按秩合并</strong></p><p>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，<strong>将低秩的根节点指向高秩的根节点</strong>；若秩相同，将 <code class="inline-code">y</code> 的根节点指向 <code class="inline-code">x</code> 的根节点，并将新根节点的秩加 1。</p></div></div>
 <hr class="method-rule">
-<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-result"><h4>04 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code class="inline-code">parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
@@ -209,8 +209,8 @@ class Solution:
 <section class="performance" aria-labelledby="optimized-performance">
 <h4 id="optimized-performance">性能分析</h4>
 <dl class="costs">
-<div><dt>时间复杂度</dt><dd><strong>O(n + m·α(n))</strong>。初始化和最后统计根节点各用 O(n)，每次 <code>find</code> 或 <code>union</code> 均摊 O(α(n))。α 是增长极慢的反阿克曼函数。</dd></div>
-<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。<code>parent</code> 和 <code>rank</code> 各占 O(n)，按秩合并下 <code>find</code> 的递归栈最多占 O(log n)。</dd></div>
+<div><dt>时间复杂度</dt><dd><strong>O(n + m·α(n))</strong>。初始化和最后统计根节点各用 O(n)，每次 <code class="inline-code">find</code> 或 <code class="inline-code">union</code> 均摊 O(α(n))。α 是增长极慢的反阿克曼函数。</dd></div>
+<div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。<code class="inline-code">parent</code> 和 <code class="inline-code">rank</code> 各占 O(n)，按秩合并下 <code class="inline-code">find</code> 的递归栈最多占 O(log n)。</dd></div>
 </dl>
 </section>
 </section>
