@@ -131,9 +131,12 @@ strong{font-weight:600}
 <section id="templates"><h2>算法模板</h2>
 <section class="method" id="fixed-template"><h3>定长滑动窗口</h3>
 <p>将右侧元素加入窗口，当窗口长度达到 <code>k</code> 时，<strong>先更新答案，再移除左侧元素</strong>。下面以求长度为 <code>k</code> 的子数组最大和为例（<code>1 ≤ k ≤ len(nums)</code>）。</p>
-<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
-total = 0           # 窗口内元素和
-ans = float('-inf')  # 最大窗口和
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python"># 窗口左右边界
+l = r = 0
+# 窗口内元素和
+total = 0
+# 最大窗口和
+ans = float('-inf')
 
 while r &lt; len(nums):
     total += nums[r]
@@ -147,9 +150,12 @@ while r &lt; len(nums):
 <section class="method" id="variable-template"><h3>不定长滑动窗口</h3>
 <p><strong>求最长合法窗口</strong></p>
 <p>扩大窗口，不满足条件时收缩，恢复合法后更新答案。以非负数组中元素和不超过 <code>k</code>（<code>k ≥ 0</code>）的最长子数组为例。</p>
-<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
-total = 0           # 窗口内元素和
-ans = 0  # 最长合法窗口的长度
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python"># 窗口左右边界
+l = r = 0
+# 窗口内元素和
+total = 0
+# 最长合法窗口的长度
+ans = 0
 
 while r &lt; len(nums):
     total += nums[r]
@@ -162,9 +168,12 @@ while r &lt; len(nums):
     r += 1</code></pre></div>
 <p style="margin-top:20px"><strong>求最短合法窗口</strong></p>
 <p>扩大窗口，满足条件时先更新答案，再继续收缩。以非负数组中元素和至少为 <code>k</code>（<code>k &gt; 0</code>）的最短子数组为例，若答案仍为无穷大则不存在合法子数组。</p>
-<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">l = r = 0           # 窗口左右边界
-total = 0           # 窗口内元素和
-ans = float('inf')  # 最短合法窗口的长度
+<div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python"># 窗口左右边界
+l = r = 0
+# 窗口内元素和
+total = 0
+# 最短合法窗口的长度
+ans = float('inf')
 
 while r &lt; len(nums):
     total += nums[r]
