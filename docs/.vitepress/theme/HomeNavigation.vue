@@ -25,8 +25,8 @@ const categories: Record<string, Category> = {
     icon: 'M12 5Q8 1.8 2 3.6v15.5Q8 17 12 20q4-3 10-1V3.6Q16 1.8 12 5v15'
   },
   algorithms: {
-    label: '算法手记', article: '算法详解与真题模拟', link: '/algorithms/', target: '_self',
-    icon: 'M12 2a2.7 2.7 0 1 0 0 5.4A2.7 2.7 0 0 0 12 2z M4 16a2.7 2.7 0 1 0 0 5.4A2.7 2.7 0 0 0 4 16z M20 16a2.7 2.7 0 1 0 0 5.4A2.7 2.7 0 0 0 20 16z M10.5 7 5.5 16 M13.5 7l5 9 M7 19h10'
+    label: 'Algorithms', article: '算法详解与真题模拟', link: '/algorithms/', target: '_self',
+    icon: 'M12 3v5M12 8H5v5M12 8h7v5M5 16v4m14-4v4 M9 1.5h6v3H9z M2 13h6v3H2z M16 13h6v3h-6z M2 20h6v2H2z M16 20h6v2h-6z'
   }
 }
 
