@@ -94,44 +94,19 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 }
 
 
-/* Reading hierarchy for the two solution explanations. */
-.method{margin-top:clamp(36px,5vw,56px)}
-.method>h3{display:flex;align-items:center;gap:20px;margin-bottom:25px}
-.method>h3::after{content:"";height:1px;flex:1;background:#b5c9b7}
-.method+.method{border-top:1px solid #b5c9b7;padding-top:clamp(32px,4vw,48px)}
-.method>.opt-item{margin-top:30px}
-.method>.opt-item>h4{font-size:1.08rem;font-weight:700;color:#173c2f;margin-bottom:12px}
-.method>.opt-item:first-of-type{margin-top:0}
-.solution-steps{list-style:none;counter-reset:solution-step;margin:0;padding:0;display:grid;gap:10px}
-.solution-steps>li{counter-increment:solution-step;display:grid;grid-template-columns:30px minmax(0,1fr);gap:12px;align-items:start}
-.solution-steps>li::before{content:counter(solution-step);display:grid;place-items:center;width:28px;height:28px;margin-top:2px;border-radius:50%;background:#e5ede3;color:#315d45;font:650 .85rem/1 var(--mono)}
-.method .method-vars .variables{margin:0;padding:4px 18px;background:#eef2e9;border-radius:6px}
-.method .method-vars .variables>div{grid-template-columns:minmax(110px,7.5em) minmax(0,1fr);gap:16px;padding:13px 0}
-.method .method-vars .variables>div+div{border-top:1px solid #d4dfd1}
-.method .method-functions .functions{display:grid;gap:18px;margin:0}
-.method .method-functions .functions>div{display:block;padding:2px 0 2px 16px;border-inline-start:3px solid #71947b}
-.method .method-functions dt{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px;font-size:1.04rem}
-.method .method-functions dt code{font-size:1em;font-weight:700}
-.method .function-purpose{font-size:.85rem;font-weight:500;color:var(--muted)}
-.method .method-functions dd{max-width:43em}
-.method .method-result>p{margin:0}
-.method .method-result code{white-space:nowrap;background:#eaf0e6;color:#245b43;padding:.12em .4em;border-radius:3px;font-weight:650}
-.method>.walk{margin-top:30px}
-@media(max-width:640px){
- .method{margin-top:35px}
- .method>h3{gap:14px;margin-bottom:20px}
- .method+.method{padding-top:30px}
- .method>.opt-item{margin-top:24px}
- .method>.opt-item>h4{margin-bottom:10px}
- .solution-steps{gap:9px}
- .solution-steps>li{grid-template-columns:26px minmax(0,1fr);gap:10px}
- .solution-steps>li::before{width:25px;height:25px}
- .method .method-vars .variables{padding:2px 13px}
- .method .method-vars .variables>div{grid-template-columns:1fr;gap:3px;padding:11px 0}
- .method .method-functions .functions>div{padding-inline-start:12px}
- .method .method-functions dt{gap:9px}
- .method>.walk{margin-top:24px}
-}
+
+/* Simple article formatting: headings, lists, bold text and dividers. */
+.method>.opt-item{margin-top:0}
+.method>h3{margin-bottom:22px}
+.method>.opt-item>h4{margin-bottom:10px}
+.method>.opt-item>ol,.method .plain-definitions{margin:0;padding-inline-start:1.5em}
+.method>.opt-item>ol>li+li,.method .plain-definitions>li+li{margin-top:4px}
+.method-rule{border:0;border-top:1px solid var(--line);margin:23px 0}
+.method .plain-functions>p{margin:0;max-width:43em}
+.method .plain-functions>p+p{margin-top:5px}
+.method .plain-functions>p:nth-child(3){margin-top:17px}
+.method>.walk{margin-top:26px}
+@media(max-width:640px){.method-rule{margin:19px 0}.method>h3{margin-bottom:18px}.method>.walk{margin-top:22px}}
 
 </style></head>
 <body>
@@ -213,14 +188,17 @@ pre{padding:12px 17px;margin:12px 0 0;border-radius:5px;max-width:100%;overflow:
 </g></svg>
 <figcaption><strong>答案是 2 个省。</strong>城市 0、1、2、3、4 彼此可达，构成一个省。城市 5 没有与其他城市相连，单独构成一个省。</figcaption></figure>
 <section class="method" id="basic"><h3>基础解法</h3>
-<div class="opt-item method-steps"><h4>解题思路</h4>
-<ol class="solution-steps"><li>将每座城市初始化为一个独立的集合。</li><li>遍历所有相连的城市，将它们所在的集合合并。</li><li>统计最终的集合数量，即为省份数量。</li></ol></div>
-<div class="opt-item method-vars"><h4>变量定义</h4>
-<dl class="functions variables"><div><dt><code>parent[i]</code></dt><dd>记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</dd></div></dl></div>
-<div class="opt-item method-functions"><h4>核心函数</h4>
-<dl class="functions"><div><dt><code>find(x)</code><span class="function-purpose">查找</span></dt><dd>沿着父指针向上查找，直到 <code>parent[x] == x</code>，返回根节点。通过比较根节点判断两个节点是否属于同一个集合。</dd></div>
-<div><dt><code>union(x, y)</code><span class="function-purpose">合并</span></dt><dd>分别查找两个节点的根节点，若根节点不同，则将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，完成集合合并。</dd></div></dl></div>
-<div class="opt-item method-result"><h4>结果统计</h4><p>每个集合有且仅有一个根节点，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-steps"><h4>1. 解题思路</h4>
+<ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，将它们所在的<strong>集合合并</strong>。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
+<hr class="method-rule">
+<div class="opt-item method-vars"><h4>2. 变量定义</h4>
+<ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li></ul></div>
+<hr class="method-rule">
+<div class="opt-item method-functions"><h4>3. 核心函数</h4>
+<div class="plain-functions"><p><strong><code>find(x)</code> — 查找</strong></p><p>沿着父指针向上查找，直到 <code>parent[x] == x</code>，<strong>返回根节点</strong>。通过比较根节点判断两个节点是否属于同一个集合。</p>
+<p><strong><code>union(x, y)</code> — 合并</strong></p><p>分别查找两个节点的根节点，<strong>若根节点不同</strong>，则将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，完成集合合并。</p></div></div>
+<hr class="method-rule">
+<div class="opt-item method-result"><h4>4. 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
@@ -273,15 +251,18 @@ class Solution:
 </section>
 </section>
 <section class="method" id="optimized"><h3>优化解法</h3>
-<div class="opt-item method-steps"><h4>解题思路</h4>
-<ol class="solution-steps"><li>将每座城市初始化为一个独立的集合。</li><li>遍历所有相连的城市，利用路径压缩加快根节点的查找，通过按秩合并控制树的高度。</li><li>统计最终的集合数量，即为省份数量。</li></ol></div>
-<div class="opt-item method-vars"><h4>变量定义</h4>
-<dl class="functions variables"><div><dt><code>parent[i]</code></dt><dd>记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</dd></div>
-<div><dt><code>rank[i]</code></dt><dd>记录以节点 <code>i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</dd></div></dl></div>
-<div class="opt-item method-functions"><h4>核心函数</h4>
-<dl class="functions"><div><dt><code>find(x)</code><span class="function-purpose">路径压缩</span></dt><dd>递归查找根节点，在递归返回时将查找路径上的节点直接指向根节点，使后续查找可以跳过中间节点。</dd></div>
-<div><dt><code>union(x, y)</code><span class="function-purpose">按秩合并</span></dt><dd>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，将低秩的根节点指向高秩的根节点；若秩相同，将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，并将新根节点的秩加 1。</dd></div></dl></div>
-<div class="opt-item method-result"><h4>结果统计</h4><p>每个集合有且仅有一个根节点，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
+<div class="opt-item method-steps"><h4>1. 解题思路</h4>
+<ol><li>将每座城市初始化为一个<strong>独立的集合</strong>。</li><li>遍历所有相连的城市，利用<strong>路径压缩</strong>加快根节点的查找，通过<strong>按秩合并</strong>控制树的高度。</li><li>统计最终的集合数量，即为<strong>省份数量</strong>。</li></ol></div>
+<hr class="method-rule">
+<div class="opt-item method-vars"><h4>2. 变量定义</h4>
+<ul class="plain-definitions"><li><strong><code>parent[i]</code></strong>：记录节点 <code>i</code> 的父节点，初始时每个节点指向自己，即 <code>parent[i] = i</code>。</li>
+<li><strong><code>rank[i]</code></strong>：记录以节点 <code>i</code> 为根的树的秩，用于估计树的高度，初始值为 0。路径压缩后，秩不一定等于实际树高。</li></ul></div>
+<hr class="method-rule">
+<div class="opt-item method-functions"><h4>3. 核心函数</h4>
+<div class="plain-functions"><p><strong><code>find(x)</code> — 路径压缩</strong></p><p>递归查找根节点，在递归返回时<strong>将查找路径上的节点直接指向根节点</strong>，使后续查找可以跳过中间节点。</p>
+<p><strong><code>union(x, y)</code> — 按秩合并</strong></p><p>分别查找两个节点的根节点。若根节点相同，无需合并；若秩不同，<strong>将低秩的根节点指向高秩的根节点</strong>；若秩相同，将 <code>y</code> 的根节点指向 <code>x</code> 的根节点，并将新根节点的秩加 1。</p></div></div>
+<hr class="method-rule">
+<div class="opt-item method-result"><h4>4. 结果统计</h4><p><strong>每个集合有且仅有一个根节点</strong>，因此只需统计满足 <code>parent[i] == i</code> 的节点数量。</p></div>
 <div class="walk"><div class="walk-top"><div aria-live="polite" aria-atomic="true"><span class="walk-title" data-role="title">初始化</span><small data-role="counter">0 / 5</small></div>
 <div class="controls" role="group" aria-label="演示进度"><button type="button" data-control="reset" aria-label="回到初始状态">重置</button><button type="button" data-control="prev">上一步</button><button type="button" data-control="next">下一步 →</button></div></div>
 <div class="call-trace" data-role="calls" role="group" aria-label="方法调用" hidden></div>
