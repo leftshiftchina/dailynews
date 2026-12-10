@@ -5,7 +5,7 @@
 <title>并查集：用「省份数量」看懂查找、合并与优化</title>
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.0/index.css">
-<link rel="stylesheet" href="../article-theme.css?v=inline-code-2">
+<link rel="stylesheet" href="../article-theme.css?v=sticky-header">
 <link rel="stylesheet" href="../code-block.css">
 <script defer src="../code-block.js"></script></head>
 <body>
@@ -675,7 +675,7 @@ function createForest(svg) {
   });
   function updateCurrent() {
     frame = 0;
-    const cutoff = (narrow.matches ? mast.offsetHeight : 0) + 24;
+    const cutoff = mast.offsetHeight + 24;
     let index = 0;
     sections.forEach((section, i) => {
       if (section && section.getBoundingClientRect().top <= cutoff) index = i;
@@ -683,7 +683,7 @@ function createForest(svg) {
     if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
       // A short section near the footer may reach the scroll limit before its anchor reaches the top.
       const target = links.findIndex(link => link.hash === location.hash);
-      index = target >= 0 && sections[target].getBoundingClientRect().top >= 0 ? target : links.length - 1;
+      index = target >= 0 && sections[target].getBoundingClientRect().top >= mast.offsetHeight ? target : links.length - 1;
     }
     setCurrent(index);
   }

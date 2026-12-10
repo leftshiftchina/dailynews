@@ -1,6 +1,6 @@
 <!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>滑动窗口：定长与不定长算法模板</title><link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.0/index.css">
-<link rel="stylesheet" href="../article-theme.css?v=inline-code-2">
+<link rel="stylesheet" href="../article-theme.css?v=sticky-header">
 <link rel="stylesheet" href="../code-block.css">
 <script defer src="../code-block.js"></script></head><body><header class="mast"><div class="wrap bar"><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是滑动窗口？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#fixed-template">定长滑动窗口</a></li><li><a href="#variable-template">不定长滑动窗口</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#fixed">643. 子数组最大平均数 I</a><ul><li><a href="#fixed-code">参考代码</a></li><li><a href="#fixed-performance">性能分析</a></li></ul></li><li><a href="#variable">3. 无重复字符的最长子串</a><ul><li><a href="#variable-code">参考代码</a></li><li><a href="#variable-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">滑动窗口</h1>
 <section id="intro"><h2>什么是滑动窗口？</h2><p class="lead"><strong>滑动窗口（Sliding Window）是一种利用左右边界维护连续区间、减少重复计算的算法思想。</strong>窗口可以是数组中的一段连续元素，也可以是字符串中的一段连续字符。</p><p>滑动窗口常用于连续子数组、子串的最值、计数等问题。根据窗口长度是否固定，可以分为<strong>定长滑动窗口</strong>和<strong>不定长滑动窗口</strong>。不定长窗口通常要求边界移动具有可利用的单调性；并不是所有连续区间问题都适合使用它。</p></section>
@@ -198,7 +198,7 @@ bind('variable-demo',variable,variableFrames(variable));
   });
   function updateCurrent() {
     frame = 0;
-    const cutoff = (narrow.matches ? mast.offsetHeight : 0) + 24;
+    const cutoff = mast.offsetHeight + 24;
     let index = 0;
     sections.forEach((section, i) => {
       if (section && section.getBoundingClientRect().top <= cutoff) index = i;
@@ -206,7 +206,7 @@ bind('variable-demo',variable,variableFrames(variable));
     if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
       // A short section near the footer may reach the scroll limit before its anchor reaches the top.
       const target = links.findIndex(link => link.hash === location.hash);
-      index = target >= 0 && sections[target].getBoundingClientRect().top >= 0 ? target : links.length - 1;
+      index = target >= 0 && sections[target].getBoundingClientRect().top >= mast.offsetHeight ? target : links.length - 1;
     }
     setCurrent(index);
   }
