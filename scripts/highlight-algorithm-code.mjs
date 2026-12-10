@@ -1,8 +1,27 @@
-import { readFile, writeFile } from 'node:fs/promises'
+import { readFile, writeFile, mkdir, cp, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { createHighlighter } from 'shiki'
 
 const root = resolve('docs/.vitepress/dist/algorithms')
+// Host the Chinese variable font with the static site so individual CJK subsets
+// do not depend on an external CDN. Use a separate family name for code blocks.
+const fontPackage = resolve('node_modules/@fontsource-variable/noto-sans-sc')
+const fontTarget = resolve(root, 'fonts/noto-sans-sc')
+await mkdir(fontTarget, { recursive: true })
+const fontCSS = await readFile(resolve(fontPackage, 'index.css'), 'utf8')
+if (!fontCSS.includes('Noto Sans SC Variable')) {
+  throw new Error('Unexpected Noto Sans SC font family')
+}
+await writeFile(resolve(fontTarget, 'index.css'),
+  fontCSS.replaceAll('Noto Sans SC Variable', 'Algorithm Noto Sans SC'), 'utf8')
+await cp(resolve(fontPackage, 'files'), resolve(fontTarget, 'files'), { recursive: true })
+for (const name of await readdir(fontPackage)) {
+  if (/^(license|ofl)(\.|$)/i.test(name)) {
+    await cp(resolve(fontPackage, name), resolve(fontTarget, name))
+  }
+}
+console.log('[algorithm-code] Self-hosted Noto Sans SC font resources')
+
 const pages = ['sliding-window', 'union-find']
 const highlighter = await createHighlighter({ themes: ['github-light'], langs: ['python'] })
 const entities = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
