@@ -34,14 +34,14 @@ main section+section{padding-top:36px}
 .nav-card p{font-size:13px;line-height:1.55;color:var(--muted);margin-top:8px;overflow-wrap:anywhere}
 @media(max-width:1100px){.card-grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:820px){.wrap{width:calc(100% - 40px)}.card-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.nav-card{padding:17px 14px}}
-@media(max-width:480px){.wrap{width:calc(100% - 32px)}.bar{min-height:54px;gap:8px}.brand{font-size:16px;gap:5px}.brand svg{width:21px;height:21px}nav{gap:13px;font-size:12px}nav .blog{display:none}main{padding-block:26px 32px}.section-heading{margin-bottom:16px}.section-heading h2{font-size:19px}.card-grid{grid-template-columns:1fr;gap:10px}.nav-card{min-height:85px;padding:14px 16px}.nav-card p{margin-top:6px}main section{padding-bottom:28px}main section+section{padding-top:26px}}
+@media(max-width:480px){.wrap{width:calc(100% - 32px)}.bar{min-height:54px;gap:8px}.brand{font-size:16px;gap:5px}.brand svg{width:21px;height:21px}nav{gap:13px;font-size:12px}nav .blog{display:inline-flex}main{padding-block:26px 32px}.section-heading{margin-bottom:16px}.section-heading h2{font-size:19px}.card-grid{grid-template-columns:1fr;gap:10px}.nav-card{min-height:85px;padding:14px 16px}.nav-card p{margin-top:6px}main section{padding-bottom:28px}main section+section{padding-top:26px}}
 @media(prefers-reduced-motion:reduce){.nav-card{transition:none}}
 </style>
 </head>
 <body>
 <header><div class="wrap bar">
   <a class="brand" href="./" aria-label="Algorithms首页"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v5M12 8H5v5M12 8h7v5M5 16v4m14-4v4 M9 1.5h6v3H9z M2 13h6v3H2z M16 13h6v3h-6z M2 20h6v2H2z M16 20h6v2h-6z"/></svg>Algorithms</a>
-  <nav aria-label="栏目导航"><a href="#articles">算法详解</a><a href="#mock-exam">真题模拟</a><a class="blog" href="../">返回博客 ↗</a></nav>
+  <nav aria-label="返回导航"><a class="blog" href="../">返回</a></nav>
 </div></header>
 <main class="wrap">
 <section id="articles" aria-labelledby="articles-heading">
