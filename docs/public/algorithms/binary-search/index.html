@@ -31,7 +31,7 @@
 <section id="intro"><h2>什么是二分查找？</h2>
 <p class="lead"><strong>二分查找（Binary Search）是一种利用单调性，每次排除约一半搜索范围，从而快速找到目标值或边界的算法。</strong></p>
 <p>对于升序数组，如果中间元素小于目标值，那么它左侧的元素也一定小于目标值，可以直接排除左半部分；如果中间元素大于目标值，则可以排除右半部分。</p>
-<p>搜索范围从 n 缩小到约 n/2、n/4……直到找到答案或区间为空，因此时间复杂度为 <strong>O(log n)</strong>。</p>
+<p>搜索范围从 n 缩小到约 n/2、n/4……直到找到答案或区间为空，因此时间复杂度为 <strong>O(log n)</strong>。二分查找不要求一定存在一个有序数组，也可以在答案范围内使用，只要用于判断答案的条件具有单调性。</p>
 </section>
 <section id="templates"><h2>算法模板</h2>
 <p>根据搜索区间是否包含左右边界，二分查找可以采用三种写法。这里统一以在非递减数组中查找第一个大于等于 <code class="inline-code">target</code> 的元素下标为例，如果不存在，则返回 <code class="inline-code">len(nums)</code>。</p>
