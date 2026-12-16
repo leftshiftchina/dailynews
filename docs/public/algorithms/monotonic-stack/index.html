@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#ffffff"><title>单调栈：寻找下一个更大或更小的元素</title>
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fontsource-variable/noto-sans-sc@5.3.0/index.css">
+<link rel="stylesheet" href="../article-theme.css">
+<link rel="stylesheet" href="../code-block.css">
+<script defer src="../code-block.js"></script>
+<style>
+.ms-array,.ms-ans{display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:5px;max-width:520px;margin:12px auto 0;font-variant-numeric:tabular-nums}
+.ms-cell{text-align:center;min-width:0}.ms-index{display:block;color:var(--muted);font-size:.72rem;line-height:1.5}.ms-value,.ms-ans>span{display:grid;place-items:center;min-height:40px;border:1px solid #d5d8dc;border-radius:4px;background:#fff;font-size:1rem;font-weight:500;line-height:1.2}
+.ms-value.waiting{background:#e5f1e9;border-color:#9bb9a7;color:#22694e}.ms-value.current,.ms-swatch.current{background:#f9ecdc;border-color:#b97743;color:#995126}.ms-value.resolved,.ms-ans>span.resolved,.ms-swatch.resolved{background:#d9eadf;border-color:#22694e;color:#22694e;font-weight:700}.ms-swatch.waiting{background:#e5f1e9;border-color:#9bb9a7}
+.ms-key{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 16px;font-size:.72rem;color:var(--muted);margin-top:8px}.ms-swatch{display:inline-block;width:10px;height:10px;border:1px solid;border-radius:2px;margin-right:4px}
+.ms-stack-head,.ms-answer-head{display:flex;align-items:center;justify-content:space-between;font-size:.85rem;max-width:520px;margin:16px auto 6px;gap:8px}.ms-stack-head span,.ms-answer-head span{font-size:.74rem;color:var(--muted)}.ms-stack{display:flex;align-items:center;gap:5px;flex-wrap:wrap;min-height:54px;max-width:520px;margin:0 auto 6px;padding:7px;border:1px solid #dfe5e0;border-right:2px dashed #b4c3ba;background:white;border-radius:4px}.ms-stack-item{display:grid;place-items:center;min-width:34px;padding:3px 7px;border:1px solid #9bb9a7;background:#e5f1e9;border-radius:4px;color:#22694e;font-weight:500;font-size:.92rem;line-height:1.3}.ms-stack-item small{color:#677c6e;font-size:.67rem}.ms-stack-item.top{border-color:#22694e;border-width:2px;padding:2px 6px}.ms-empty{font-size:.8rem;color:var(--muted)}.ms-ans{margin-top:6px}.ms-ans>span{min-height:34px}.ms-demo .outcome{margin-top:12px;min-height:3.3em}
+@media(max-width:640px){.ms-array,.ms-ans{gap:3px}.ms-value,.ms-ans>span{font-size:.88rem;min-height:32px}.ms-stack-item{min-width:29px;padding:3px 4px}.ms-stack-item.top{padding:2px 3px}.ms-key{gap:3px 9px}.ms-stack-head,.ms-answer-head{margin-top:12px}.ms-demo .outcome{font-size:.88rem;min-height:4.9em}}
+</style></head><body><header class="mast"><div class="wrap bar"><a class="brand" href="../"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 20h4M14 10h4M6 14h2v6M14 4h2v6M6 4h4v6H6zM14 14h4v6h-4z"/></svg>Algorithms</a><button class="chapter-toggle" id="chapter-toggle" type="button" aria-expanded="false" aria-controls="chapter-navigation"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" aria-hidden="true"><path d="M3 5h14M3 10h14M3 15h14"/></svg>目录</button></div></header><div class="chapter-shell"><nav class="chapter-toc" id="chapter-navigation" aria-labelledby="chapter-caption"><p id="chapter-caption" class="chapter-caption">文章目录</p><ul class="chapter-links"><li><a href="#intro">什么是单调栈？</a></li><li><a href="#templates">算法模板</a><ul><li><a href="#decreasing">单调递减栈</a></li><li><a href="#increasing">单调递增栈</a></li></ul></li><li><a href="#problem">练练手</a><ul><li><a href="#temperature">739. 每日温度</a><ul><li><a href="#temperature-code">参考代码</a></li><li><a href="#temperature-performance">性能分析</a></li></ul></li></ul></li><li><a href="#practice">练习题单</a></li></ul></nav><main class="wrap"><h1 class="sr-only">单调栈</h1>
+<section id="intro"><h2>什么是单调栈？</h2>
+<p class="lead"><strong>单调栈（Monotonic Stack）是一种在入栈和出栈过程中，始终维持栈内元素大小关系的栈结构。</strong></p>
+<p>如果要找到数组中每个元素右侧第一个比它大的元素，最直接的方法是从每个位置向右查找，最坏需要 O(n²) 的时间。单调栈将这些尚未找到答案的元素放入栈中，通过一次遍历统一解决。</p>
+<p>例如数组 <code class="inline-code">[5, 3, 4, 6]</code>，先将 5、3 入栈。遇到 4 时，3 找到了右侧第一个更大的元素，出栈；5 继续等待，4 入栈。遇到 6 时，4 和 5 依次出栈并得到答案。</p>
+<p>从栈底到栈顶，元素可以保持非递增或非递减。相等的元素是否出栈，取决于题目要求严格大于、小于，还是允许相等。单调栈通常存储下标，既能比较元素值，也能计算距离和区间边界。</p></section><section id="templates"><h2>算法模板</h2>
+<section class="method" id="decreasing"><h3>单调递减栈</h3><p>查找每个元素右侧第一个严格大于它的元素下标。从栈底到栈顶，元素值保持非递增；只有当前元素严格大于栈顶时才出栈，相等时保留。</p><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">def next_greater(nums):
+    ans = [-1] * len(nums)
+    stack = []
+
+    for i in range(len(nums)):
+        # 当前元素满足栈顶元素的查找条件
+        while stack and nums[i] &gt; nums[stack[-1]]:
+            j = stack.pop()
+            ans[j] = i
+
+        # 保存尚未找到答案的元素下标
+        stack.append(i)
+
+    return ans</code></pre></div><p><code class="inline-code">stack</code> 保存尚未找到答案的下标，<code class="inline-code">ans[j]</code> 为下标 j 右侧第一个更大元素的下标；没有则为 −1。</p></section>
+<section class="method" id="increasing"><h3>单调递增栈</h3><p>查找每个元素右侧第一个严格小于它的元素下标。从栈底到栈顶，元素值保持非递减。与递减栈的区别只有出栈条件。</p><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">def next_smaller(nums):
+    ans = [-1] * len(nums)
+    stack = []
+
+    for i in range(len(nums)):
+        # 当前元素满足栈顶元素的查找条件
+        while stack and nums[i] &lt; nums[stack[-1]]:
+            j = stack.pop()
+            ans[j] = i
+
+        # 保存尚未找到答案的元素下标
+        stack.append(i)
+
+    return ans</code></pre></div><p>如果题目要求查找左侧第一个满足条件的元素，可以反向遍历并使用同样的出栈逻辑。若要求大于等于或小于等于，可相应修改比较符号。</p></section></section><section id="problem"><h2>练练手</h2><section class="method" id="temperature"><h3>739. 每日温度</h3>
+<p>给定每天的温度数组 <code class="inline-code">temperatures</code>，返回一个数组，表示每一天还需要等待多少天，才会遇到更高的温度。如果之后没有更高的温度，则对应位置为 0。</p><p><a href="https://leetcode.cn/problems/daily-temperatures/" target="_blank" rel="noopener noreferrer">查看原题 ↗</a></p>
+<p>例如 <code class="inline-code">temperatures = [73, 74, 75, 71, 69, 72, 76, 73]</code>，结果为 <strong>[1, 1, 4, 2, 1, 1, 0, 0]</strong>。</p>
+<div class="opt-item"><h4>01 解题思路</h4><p>每一天需要找的，其实就是右侧第一个温度更高的位置。如果从每一天开始向后查找，会反复比较同一批元素。</p><p>我们可以把尚未找到更高温度的日期放入栈中。当出现一个更高的温度时，一次解决多个之前尚未得到答案的日期。</p></div><hr class="method-rule">
+<div class="opt-item"><h4>02 变量定义</h4><ul class="plain-definitions"><li><strong><code class="inline-code">stack</code></strong>：存储尚未找到更高温度的日期下标。</li><li><strong><code class="inline-code">i</code></strong>：当前遍历的日期下标。</li><li><strong><code class="inline-code">j</code></strong>：从栈顶弹出的日期下标。</li><li><strong><code class="inline-code">ans</code></strong>：等待天数数组，初始值均为 0。</li></ul></div><hr class="method-rule">
+<div class="opt-item"><h4>03 核心逻辑</h4><p><strong>出栈：</strong>当当前温度大于栈顶温度时，说明栈顶日期找到了更暖和的一天，弹出下标 j，并更新 <code class="inline-code">ans[j] = i - j</code>。继续比较新的栈顶，直到栈为空或当前温度不再更高。</p><p><strong>入栈：</strong>将当前下标 i 入栈，等待之后的更高温度。由于比当前温度低的栈顶元素已全部弹出，栈内温度从底到顶始终非递增。</p><p><strong>为什么是第一个更高温度？</strong>因为我们从左到右遍历。若 j 和 i 之间曾经出现过更高的温度，j 就会在那时被弹出：如果 j 上面还有元素，它们的温度不大于 j，会先被弹出。所以 j 能一直留到 i，说明 i 正是它右侧第一个更高温度的位置。</p></div><hr class="method-rule">
+<div class="opt-item"><h4>04 结果统计</h4><p>每次出栈就记录一次等待天数。遍历结束后，仍留在栈中的日期没有找到更高温度，答案保持为 0，直接返回 ans。</p></div>
+<div class="walk ms-demo" id="temperature-demo" aria-label="每日温度单调栈演示">
+<div class="walk-top"><div><span class="walk-title" data-title>开始</span><small data-counter></small></div><div class="controls" role="group" aria-label="演示进度"><button type="button" data-reset data-control="reset">重置</button><button type="button" data-prev>上一步</button><button type="button" data-next data-control="next">下一步 →</button></div></div>
+<figure class="diagram"><figcaption><strong>temperatures = [73, 74, 75, 71, 69, 72, 76, 73]</strong></figcaption>
+<div class="ms-array" data-array aria-label="温度数组"></div>
+<div class="ms-key"><span><i class="ms-swatch current"></i>当前元素</span><span><i class="ms-swatch waiting"></i>等待更高温度</span><span><i class="ms-swatch resolved"></i>本次出栈</span></div>
+<div class="ms-stack-head"><strong>stack</strong><span>栈底 → 栈顶</span></div><div class="ms-stack" data-stack aria-label="当前栈"></div></figure>
+<div class="walk-details"><div class="ms-answer-head"><strong>ans</strong><span>等待天数</span></div><div class="ms-ans" data-ans aria-label="当前答案"></div><p class="outcome" data-msg aria-live="polite" aria-atomic="true"></p></div></div>
+<section class="code-reference" id="temperature-code"><details class="refcode"><summary><h4>参考代码</h4></summary><div class="algorithm-code"><button type="button" class="code-copy" aria-label="复制代码" title="复制代码"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span class="copy-feedback" role="status" aria-live="polite"></span></button><pre data-language="python" tabindex="0"><code class="language-python">class Solution:
+    def dailyTemperatures(self, temperatures: list[int]) -&gt; list[int]:
+        n = len(temperatures)
+        ans = [0] * n
+        stack = []
+
+        for i in range(n):
+            while stack and temperatures[i] &gt; temperatures[stack[-1]]:
+                j = stack.pop()
+                ans[j] = i - j
+
+            stack.append(i)
+
+        return ans</code></pre></div></details></section>
+<section class="performance" id="temperature-performance"><h4>性能分析</h4><dl class="costs"><div><dt>时间复杂度</dt><dd><strong>O(n)</strong>。每个元素只入栈一次，最多出栈一次；虽然使用了 while 循环，所有出栈次数之和不超过 n，因此不是 O(n²)。</dd></div><div><dt>空间复杂度</dt><dd><strong>O(n)</strong>。最坏情况下温度一直下降，所有下标均保存在栈中。</dd></div></dl></section></section></section><section id="practice" aria-labelledby="exercise-heading"><h2 id="exercise-heading">练习题单</h2><ul class="exercise-list"><li><a href="https://leetcode.cn/problems/next-greater-element-i/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">496</span> <span class="exercise-title">下一个更大元素 I</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/next-greater-element-ii/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">503</span> <span class="exercise-title">下一个更大元素 II</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/final-prices-with-a-special-discount-in-a-shop/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1475</span> <span class="exercise-title">商品折扣后的最终价格</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/online-stock-span/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">901</span> <span class="exercise-title">股票价格跨度</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/next-greater-node-in-linked-list/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">1019</span> <span class="exercise-title">链表中的下一个更大节点</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/remove-k-digits/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">402</span> <span class="exercise-title">移掉 K 位数字</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/remove-duplicate-letters/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">316</span> <span class="exercise-title">去除重复字母</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/trapping-rain-water/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">42</span> <span class="exercise-title">接雨水</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/largest-rectangle-in-histogram/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">84</span> <span class="exercise-title">柱状图中最大的矩形</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li><li><a href="https://leetcode.cn/problems/sum-of-subarray-minimums/" target="_blank" rel="noopener noreferrer"><span class="exercise-no">907</span> <span class="exercise-title">子数组的最小值之和</span><svg class="exercise-arrow" aria-hidden="true" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 13 13 3M4 3h9v9"/></svg></a></li></ul></section>
+</main></div><footer class="wrap foot"><a href="../">返回</a></footer>
+<script>
+(() => {
+const nums=[73,74,75,71,69,72,76,73];
+const buildFrames=function buildFrames(nums) {
+ const stack=[],ans=Array(nums.length).fill(0),frames=[];
+ function save(kind,i,j,msg){frames.push({kind,i,j,msg,stack:[...stack],ans:[...ans]})}
+ save("开始",-1,-1,"栈为空，答案初始化为 0。");
+ for(let i=0;i<nums.length;i++){
+  while(stack.length&&nums[i]>nums[stack[stack.length-1]]){
+   const j=stack.pop();ans[j]=i-j;
+   save("出栈",i,j,"当前温度 "+nums[i]+" > "+nums[j]+"，下标 "+j+" 出栈；ans["+j+"] = "+i+" − "+j+" = "+ans[j]+"。");
+  }
+  const top=stack[stack.length-1];
+  stack.push(i);
+  save("入栈",i,-1,top===undefined?"栈为空，下标 "+i+" 入栈，等待更高温度。":"当前温度 "+nums[i]+" ≤ 栈顶温度 "+nums[top]+"，下标 "+i+" 入栈。");
+ }
+ save("完成",-1,-1,"遍历结束。仍在栈中的下标没有遇到更高温度，对应答案保留 0。");
+ return frames;
+};
+const frames=buildFrames(nums),root=document.getElementById("temperature-demo"),q=s=>root.querySelector(s);
+let step=0;
+function el(tag,cls,value){const e=document.createElement(tag);if(cls)e.className=cls;if(value!==undefined)e.textContent=String(value);return e}
+function render(){
+ const f=frames[step];
+ q("[data-title]").textContent=f.kind;
+ q("[data-counter]").textContent=step+" / "+(frames.length-1);
+ q("[data-array]").replaceChildren(...nums.map((v,i)=>{
+  const cell=el("div","ms-cell"),state=i===f.i?"current":i===f.j?"resolved":f.stack.includes(i)?"waiting":"";
+  cell.append(el("span","ms-index",i),el("span","ms-value "+state,v));return cell;
+ }));
+ const stack=q("[data-stack]");
+ stack.replaceChildren(...(f.stack.length?f.stack.map((j,k)=>{
+  const item=el("span","ms-stack-item"+(k===f.stack.length-1?" top":""));
+  item.append(el("small","",j),el("span","",nums[j]));item.setAttribute("aria-label","下标 "+j+"，温度 "+nums[j]+(k===f.stack.length-1?"，栈顶":""));return item;
+ }):[el("span","ms-empty","空栈")]));
+ q("[data-ans]").replaceChildren(...f.ans.map((a,j)=>el("span",j===f.j?"resolved":"",a)));
+ q("[data-msg]").textContent=f.msg;
+ q("[data-prev]").disabled=step===0;q("[data-reset]").disabled=step===0;q("[data-next]").disabled=step===frames.length-1;
+}
+q("[data-prev]").onclick=()=>{if(step>0){step--;render()}};
+q("[data-next]").onclick=()=>{if(step<frames.length-1){step++;render()}};
+q("[data-reset]").onclick=()=>{step=0;render()};
+render();
+})();
+</script>
+<script>
+(() => {
+  const nav = document.getElementById('chapter-navigation');
+  const toggle = document.getElementById('chapter-toggle');
+  const mast = document.querySelector('.mast');
+  const narrow = window.matchMedia('(max-width:1000px)');
+  const links = [...nav.querySelectorAll('a[href^="#"]')];
+  const sections = links.map(link => document.getElementById(link.hash.slice(1)));
+  let frame = 0;
+  const setCurrent = index => links.forEach((link, i) => {
+    if (i === index) link.setAttribute('aria-current', 'location');
+    else link.removeAttribute('aria-current');
+  });
+  function updateCurrent() {
+    frame = 0;
+    const cutoff = mast.offsetHeight + 24;
+    let index = 0;
+    sections.forEach((section, i) => {
+      if (section && section.getBoundingClientRect().top <= cutoff) index = i;
+    });
+    if (scrollY > 0 && innerHeight + scrollY >= document.documentElement.scrollHeight - 3) {
+      // A short section near the footer may reach the scroll limit before its anchor reaches the top.
+      const target = links.findIndex(link => link.hash === location.hash);
+      index = target >= 0 && sections[target].getBoundingClientRect().top >= mast.offsetHeight ? target : links.length - 1;
+    }
+    setCurrent(index);
+  }
+  function revealReference(hash) {
+    const target = document.getElementById(hash.slice(1));
+    if (target && target.classList.contains('code-reference')) {
+      target.querySelector('details').open = true;
+    }
+  }
+  function requestUpdate() {
+    if (!frame) frame = requestAnimationFrame(updateCurrent);
+  }
+  function setOpen(open, restoreFocus = false) {
+    open = Boolean(open && narrow.matches);
+    nav.classList.toggle('is-open', open);
+    toggle.setAttribute('aria-expanded', String(open));
+    if (open) (nav.querySelector('[aria-current="location"]') || links[0]).focus({preventScroll:true});
+    else if (restoreFocus && narrow.matches) toggle.focus({preventScroll:true});
+  }
+  function resize() {
+    document.documentElement.style.setProperty('--chapter-mast-height', mast.offsetHeight + 'px');
+    requestUpdate();
+  }
+  document.documentElement.classList.add('toc-ready');
+  toggle.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true', true));
+  nav.addEventListener('click', event => {
+    const link = event.target.closest('a');
+    if (!link || event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
+    const section = sections[links.indexOf(link)];
+    revealReference(link.hash);
+    setOpen(false);
+    if (section) {
+      const heading = section.querySelector('h2,h3,h4') || section;
+      heading.tabIndex = -1;
+      // Let the native link first scroll to the target and update browser history.
+      requestAnimationFrame(() => heading.focus({preventScroll:true}));
+    }
+    requestUpdate();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && nav.classList.contains('is-open')) {
+      event.preventDefault();
+      setOpen(false, true);
+    }
+  });
+  document.addEventListener('pointerdown', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false, nav.contains(document.activeElement));
+  });
+  document.addEventListener('focusin', event => {
+    if (nav.classList.contains('is-open') && !nav.contains(event.target) && !toggle.contains(event.target))
+      setOpen(false);
+  });
+  const adapt = () => {
+    setOpen(false, narrow.matches && nav.contains(document.activeElement));
+    resize();
+  };
+  if (narrow.addEventListener) narrow.addEventListener('change', adapt);
+  else narrow.addListener(adapt);
+  window.addEventListener('scroll', requestUpdate, {passive:true});
+  window.addEventListener('resize', resize);
+  window.addEventListener('hashchange', () => {
+    revealReference(location.hash);
+    requestUpdate();
+  });
+  revealReference(location.hash);
+  resize();
+  updateCurrent();
+})();
+</script>
+</body></html>
